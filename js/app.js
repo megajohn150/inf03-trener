@@ -316,6 +316,7 @@ function abcd(dzial) {
   // Najpierw błędy, potem raz trafione (do utrwalenia), potem nowe, na końcu opanowane, najdawniej widziane jako pierwsze.
   const waga = q => { const a = P.abcd[q.id]; return !a ? 2 : !a.ok ? 0 : !umie(q) ? 1 : 3 + a.czas; };
   const seria = pula.sort((a, b) => waga(a) - waga(b)).slice(0, 10);
+  if (!seria.length) { location.hash = '#/abcd'; return; } // nieistniejący dział
   SER = { dzial, seria: seria.map(q => ({ q, o: miesza(q.o) })), i: 0, pkt: 0, gotowe: false };
   pytanie();
 }
