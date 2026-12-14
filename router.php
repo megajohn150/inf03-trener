@@ -16,7 +16,6 @@ if (str_starts_with($sciezka, '/praca/')) {
     http_response_code(404);
     exit;
 }
-if ($sciezka === '/favicon.png') return false; // ikona także przed zalogowaniem, inaczej zakładki zostają bez niej
 // Hasło z pliku dane/haslo (poza repo); po poprawnym wpisaniu przeglądarka trzyma ciasteczko przez rok.
 $haslo = trim((string) @file_get_contents(__DIR__ . '/dane/haslo'));
 if ($haslo === '') { http_response_code(503); exit('Brak pliku dane/haslo na serwerze.'); }
@@ -35,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['haslo'])) {
 http_response_code(401);
 header('Content-Type: text/html; charset=utf-8');
 ?><!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>INF.03 – trener</title><link rel="icon" type="image/png" href="/favicon.png?v=2">
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>INF.03 – trener</title><link rel="icon" type="image/png" href="<?= 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/favicon.png')) ?>">
 <style>body{font:18px system-ui,sans-serif;background:#f4f1ea;color:#222;display:grid;place-items:center;min-height:90vh;margin:0}
 form{display:grid;gap:12px;width:min(320px,90vw)}input,button{font:inherit;padding:12px;border:2px solid #222;border-radius:8px}button{background:#222;color:#fff}</style></head>
 <body><form method="post"><h1 style="margin:0">INF.03 – trener</h1>
