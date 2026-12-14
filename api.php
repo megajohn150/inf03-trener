@@ -2,7 +2,7 @@
 // Host chroni przed DNS rebinding (router.php sprawdza to samo dla całej strony), własny nagłówek przed POST z obcych stron.
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 $port = $_SERVER['SERVER_PORT'];
-if (!in_array($_SERVER['HTTP_HOST'] ?? '', ["127.0.0.1:$port", "localhost:$port"], true)
+if (!in_array($_SERVER['HTTP_HOST'] ?? '', array_merge(["127.0.0.1:$port", "localhost:$port"], array_filter(explode(',', getenv('INF03_HOSTY') ?: ''))), true)
     || ($post && ($_SERVER['HTTP_X_INF03'] ?? '') !== '1')) { http_response_code(403); exit; }
 
 require __DIR__ . '/sprawdz.php';
@@ -15,7 +15,7 @@ $dane = $post ? json_decode($surowe, true) : null;
 if ($post && !is_array($dane)) $wyslij(['blad' => 'Nieprawidłowy JSON'], 400);
 $nazwa = fn($n) => is_string($n) && preg_match('/^[a-z0-9]+$/', $n) ? $n : $wyslij(['blad' => 'Nieprawidłowa nazwa'], 400);
 
-$bladBazy = fn($e) => in_array($e->getCode(), [2002, 2003], true) ? 'Włącz MySQL w XAMPP i spróbuj ponownie.'
+$bladBazy = fn($e) => in_array($e->getCode(), [2002, 2003], true) ? 'Baza danych nie odpowiada. Na Macu włącz MySQL w XAMPP i spróbuj ponownie.'
     : ($e->getCode() === 1045 ? 'Brak użytkownika ćwiczeń: uruchom sql/instalacja.sql.' : $e->getMessage());
 
 switch ($_GET['co'] ?? '') {

@@ -5,7 +5,9 @@ const app = document.getElementById('app');
 const miesza = t => { t = [...t]; for (let i = t.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [t[i], t[j]] = [t[j], t[i]]; } return t; };
 const procent = (a, b) => b ? Math.round(100 * a / b) : 0;
 const data = ms => new Date(ms).toLocaleDateString('pl-PL');
-const BLAD_POL = 'Brak połączenia z aplikacją. Uruchom start.command.';
+// Serwer na laptopie (nie 127.0.0.1): bez arkuszy próbnych i grafiki, bo te potrzebują plików w praca/ na Macu.
+const ZDALNIE = !['127.0.0.1', 'localhost'].includes(location.hostname);
+const BLAD_POL = ZDALNIE ? 'Brak połączenia z laptopem. Sprawdź, czy jest włączony.' : 'Brak połączenia z aplikacją. Uruchom start.command.';
 const icon = id => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const TONE = { sql: 'var(--t-blue)', php: 'var(--t-pink)', html: 'var(--t-yellow)', css: 'var(--t-sage)', js: 'var(--t-kraft)' };
 const odmiana = (n, jeden, kilka, wiele) => n === 1 ? jeden : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? kilka : wiele;
@@ -27,7 +29,7 @@ function zapisz() {
   try { localStorage.setItem('inf03', JSON.stringify(P)); } catch {}
   const kopia = structuredClone(P);
   return zapisy = zapisy.then(() => api('postep', kopia)).then(() => uwaga(''),
-    () => uwaga('Postęp jest zapisany tylko w przeglądarce. Uruchom start.command, żeby zapisywał się też na dysku.'));
+    () => uwaga(ZDALNIE ? 'Postęp jest zapisany tylko w przeglądarce, bo laptop nie odpowiada.' : 'Postęp jest zapisany tylko w przeglądarce. Uruchom start.command, żeby zapisywał się też na dysku.'));
 }
 function eksportuj() {
   const a = document.createElement('a');
@@ -464,13 +466,13 @@ function arkusze() {
   const wynik = id => P.ark[id]?.max ? procent(P.ark[id].pkt, P.ark[id].max) + '%' : '';
   app.innerHTML = `
   <div class="pagehead"><h1 class="title" tabindex="-1">Arkusze praktyczne</h1></div>
-  <p class="lead" style="margin-bottom:40px">Najpierw arkusze próbne z automatyczną oceną, potem prawdziwe sesje jako próba generalna. Próg: 75%, Twój cel: 85%.</p>
-  <h2 class="h2 section-h">Próbne, oceniane automatycznie</h2>
+  <p class="lead" style="margin-bottom:40px">${ZDALNIE ? 'Prawdziwe sesje jako próba generalna. Arkusze próbne z automatyczną oceną są na Macu, w start.command.' : 'Najpierw arkusze próbne z automatyczną oceną, potem prawdziwe sesje jako próba generalna.'} Próg: 75%, Twój cel: 85%.</p>
+  ${ZDALNIE ? '' : `<h2 class="h2 section-h">Próbne, oceniane automatycznie</h2>
   <div class="mocks">
     ${ARKUSZE.map((a, i) => `<a class="sheet taped mock ${i % 2 ? 'taped--r' : ''}" href="#/arkusz/${a.id}" style="--tape:var(${i % 2 ? '--t-sage' : '--t-blue'})">
       <h3 class="h2">${esc(a.tytul)}</h3><p class="muted">${esc(a.rodzaj)} · ${a.minuty} min</p>
       ${wynik(a.id) ? `<p class="mock__res">${wynik(a.id)}</p>` : ''}</a>`).join('')}
-  </div>
+  </div>`}
   <h2 class="h2 section-h">Prawdziwe sesje CKE</h2>
   <div class="sheet notebook sessions">
     ${SESJE.map((s, i) => `<a class="nrow" href="#/sesja/${s.id}"><span class="nrow__num">${i + 1}</span><span class="nrow__name">${esc(s.nazwa)}<small>${s.zalaczniki ? 'arkusz, zasady oceniania, załączniki' : 'arkusz, zasady oceniania'}</small></span><span class="nrow__val">${wynik('s-' + s.id)}</span></a>`).join('')}
@@ -516,7 +518,7 @@ function zegarStart(box, odNowa) {
 }
 
 function arkusz(id) {
-  const a = ARKUSZE.find(x => x.id === id);
+  const a = !ZDALNIE && ARKUSZE.find(x => x.id === id);
   if (!a) return arkusze();
   app.innerHTML = `
   ${wstecz('#/arkusze', 'Arkusze')}
@@ -641,7 +643,7 @@ function sesja(id) {
 // ---- poradniki ----
 function poradniki(id) {
   const p = PORADNIKI.find(x => x.id === id);
-  if (p) return void (app.innerHTML = `<div class="topic">${wstecz('#/poradniki', 'Poradniki')}<h1 class="title" tabindex="-1">${esc(p.tytul)}</h1><article class="sheet prose taped" style="--tape:var(--t-pink)">${p.tresc}</article>${p.id === 'grafika' ? grafikaHtml() : ''}</div>`);
+  if (p) return void (app.innerHTML = `<div class="topic">${wstecz('#/poradniki', 'Poradniki')}<h1 class="title" tabindex="-1">${esc(p.tytul)}</h1><article class="sheet prose taped" style="--tape:var(--t-pink)">${p.tresc}</article>${p.id === 'grafika' && !ZDALNIE ? grafikaHtml() : ''}</div>`);
   const wyglad = ['sheet taped', 'sheet sheet--grid taped taped--r', 'sheet sheet--kraft', 'note note--blue'];
   app.innerHTML = `
   <div class="pagehead"><h1 class="title" tabindex="-1">Poradniki</h1></div>

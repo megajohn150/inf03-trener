@@ -2,6 +2,8 @@
 # Osobisty postęp nauki; usuń te linie, jeśli chcesz go trzymać w repo jako kopię.
 dane/postep.json
 dane/postep.json.tmp
+# Hasło serwera na laptopie.
+dane/haslo
 # Lokalne ustawienia Claude Code.
 .claude/
 # Twoje rozwiązania arkuszy; w repo zostaje tylko instrukcja czytaj.txt.
