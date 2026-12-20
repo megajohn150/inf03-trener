@@ -590,7 +590,7 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 @media (max-width: 1020px) {
   .board { grid-template-columns: 1fr 1fr; }
   .board > :last-child { grid-column: 1 / -1; }
-  .sheetpage { grid-template-columns: 1fr; }
+  .sheetpage { grid-template-columns: minmax(0, 1fr); }
   .sheetpage .timer { grid-row: 1; justify-self: end; }
 }
 @media (max-width: 760px) {
@@ -603,7 +603,7 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
   main { padding-block: 26px 80px; }
   .today, .board, .mocks, .guides { grid-template-columns: 1fr; }
   .board { margin-top: 40px; }
-  .exam { grid-template-columns: 1fr; gap: 0; }
+  .exam { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .exam .timer, .sheetpage .timer { grid-row: 1; justify-self: end; top: 8px; margin-bottom: 18px; padding: 12px 14px; }
   .exam .timer strong, .sheetpage .timer strong { display: inline; font-size: 1.6rem; }
   .nrow { grid-template-columns: 3rem minmax(0, 1fr) auto; column-gap: 14px; }
