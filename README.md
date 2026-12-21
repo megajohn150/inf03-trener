@@ -176,3 +176,7 @@ Arkusze próbne sprawdzają się same, ale **prawdziwe sesje CKE trzeba oceniać
 - Wywołanie modelu musi zostać za tymi samymi zabezpieczeniami co reszta `api.php` (Host, `X-INF03`), a Ollama tylko na `127.0.0.1`.
 
 </details>
+
+## Licencja
+
+Kod: MIT, zobacz [LICENSE](LICENSE). Czcionki w `css/fonty/` mają własną licencję SIL OFL (`OFL.txt`).
