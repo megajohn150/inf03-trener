@@ -37,7 +37,7 @@ const PORADNIKI = [
 <h3>Zrzut ekranu</h3><ul><li>Windows: klawisz <b>PrtSc</b>, potem wklej w Paint i zapisz jako PNG lub JPG. <b>Win+Shift+S</b> wycina tylko fragment, więc na egzaminie lepiej PrtSc.</li><li>macOS (do ćwiczeń): <b>Cmd+Shift+3</b> zapisuje cały ekran.</li></ul>
 <h3>Użytkownicy i uprawnienia</h3><p>Karta <b>Konta użytkowników</b> → <b>Dodaj konto użytkownika</b>, albo w SQL: <code>CREATE USER</code>, <code>GRANT</code>, <code>REVOKE</code>. Zapytania o uprawnienia sprawdzisz przez <code>SHOW GRANTS FOR</code>.</p>
 <h3>Eksport (kopia)</h3><p>Karta <b>Eksport</b> → metoda szybka, format SQL → <b>Eksportuj</b>. To samo z wiersza poleceń: <code>mysqldump -u root nazwa_bazy &gt; kopia.sql</code>.</p>` },
-{ id: 'sciaga', tytul: 'Ściąga: wzorce skryptów', opis: 'Szkielety PHP i JS, które pojawiają się w niemal każdym arkuszu.', tresc: `
+{ id: 'sciaga', tytul: 'Ściąga: wzorce skryptów', opis: 'Szkielety HTML, PHP, JS, CSS i kwerend, które pojawiają się w niemal każdym arkuszu.', tresc: `
 <h3>PHP: lista z bazy</h3><pre>&lt;?php
 $polaczenie = mysqli_connect('localhost', 'root', '', 'baza');
 $wynik = mysqli_query($polaczenie, 'SELECT nazwa, cena FROM produkty');
@@ -68,7 +68,107 @@ function oblicz() {
 @media (max-width: 800px) {
   .kontener { display: block; }
   #lewy, #srodek, #prawy { width: 100%; }
-}</pre>` }
+}</pre>
+<h3>HTML: szkielet strony z arkusza</h3><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="pl"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Tytuł z arkusza&lt;/title&gt;
+  &lt;link rel="stylesheet" href="styl.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;&lt;h1&gt;Baner&lt;/h1&gt;&lt;/header&gt;
+  &lt;div id="lewy"&gt;…&lt;/div&gt;
+  &lt;main id="prawy"&gt;…&lt;/main&gt;
+  &lt;footer&gt;Stronę wykonał: numer zdającego&lt;/footer&gt;
+  &lt;script src="skrypt.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<p>Nazwy plików, id i klasy przepisuj z arkusza co do znaku. Za literówkę w nazwie pliku traci się punkty za całą część.</p>
+<h3>PHP: tabela z bazy i komunikat, gdy brak wyników</h3><pre>&lt;?php
+$polaczenie = mysqli_connect('localhost', 'root', '', 'baza');
+$wynik = mysqli_query($polaczenie, "SELECT imie, nazwisko, klasa FROM uczniowie WHERE klasa = '3A'");
+if (mysqli_num_rows($wynik) == 0) {
+    echo "&lt;p&gt;Brak uczniów&lt;/p&gt;";
+} else {
+    echo "&lt;table&gt;&lt;tr&gt;&lt;th&gt;Imię&lt;/th&gt;&lt;th&gt;Nazwisko&lt;/th&gt;&lt;/tr&gt;";
+    while ($w = mysqli_fetch_assoc($wynik)) {
+        echo "&lt;tr&gt;&lt;td&gt;{$w['imie']}&lt;/td&gt;&lt;td&gt;{$w['nazwisko']}&lt;/td&gt;&lt;/tr&gt;";
+    }
+    echo "&lt;/table&gt;";
+}
+mysqli_close($polaczenie);
+?&gt;</pre>
+<h3>PHP: jedna liczba z bazy (COUNT, AVG)</h3><pre>&lt;?php
+$wynik = mysqli_query($polaczenie, "SELECT COUNT(*) AS ile FROM uczniowie");
+$w = mysqli_fetch_assoc($wynik);
+echo "Liczba uczniów: " . $w['ile'];
+?&gt;</pre>
+<h3>PHP: obraz i odnośnik z danych w bazie</h3><pre>echo "&lt;img src='{$w['plik']}' alt='{$w['opis']}'&gt;";
+echo "&lt;a href='szczegoly.php?id={$w['id']}'&gt;{$w['nazwa']}&lt;/a&gt;";</pre>
+<h3>PHP: formularz obsłużony na tej samej stronie</h3><pre>&lt;form action="index.php" method="post"&gt;
+  &lt;input type="text" name="nazwisko"&gt;
+  &lt;input type="number" name="wiek"&gt;
+  &lt;button type="submit" name="dodaj"&gt;Dodaj&lt;/button&gt;
+&lt;/form&gt;
+&lt;?php
+if (isset($_POST['dodaj']) &amp;&amp; !empty($_POST['nazwisko'])) {
+    $n = $_POST['nazwisko'];
+    $wiek = (int) $_POST['wiek'];
+    mysqli_query($polaczenie, "INSERT INTO osoby (nazwisko, wiek) VALUES ('$n', $wiek)");
+    echo "Dodano: $n";
+}
+?&gt;</pre>
+<h3>JS: pokaż i ukryj blok</h3><pre>function przelacz() {
+  const blok = document.getElementById('opis');
+  blok.style.display = blok.style.display === 'none' ? 'block' : 'none';
+}</pre>
+<h3>JS: sprawdzenie formularza przed wysłaniem</h3><pre>&lt;form onsubmit="return sprawdz()"&gt;…&lt;/form&gt;
+function sprawdz() {
+  const email = document.getElementById('email').value;
+  if (email === '' || !email.includes('@')) {
+    document.getElementById('blad').innerHTML = 'Podaj poprawny e-mail';
+    return false; // formularz nie zostanie wysłany
+  }
+  return true;
+}</pre>
+<h3>JS: wybrana opcja z radio, select i checkbox</h3><pre>const rozmiar = document.querySelector('input[name="rozmiar"]:checked').value;
+const kolor = document.getElementById('kolor').value;   // &lt;select id="kolor"&gt;
+const zgoda = document.getElementById('zgoda').checked; // true albo false</pre>
+<h3>JS: galeria z przyciskami Poprzedni i Następny</h3><pre>const zdjecia = ['obraz1.jpg', 'obraz2.jpg', 'obraz3.jpg'];
+let nr = 0;
+function nastepny() {
+  nr = (nr + 1) % zdjecia.length;
+  document.getElementById('foto').src = zdjecia[nr];
+}
+function poprzedni() {
+  nr = (nr - 1 + zdjecia.length) % zdjecia.length;
+  document.getElementById('foto').src = zdjecia[nr];
+}</pre>
+<h3>JS: lista generowana pętlą</h3><pre>let html = '';
+for (let i = 1; i &lt;= 10; i++) html += '&lt;li&gt;' + i + ' × 7 = ' + i * 7 + '&lt;/li&gt;';
+document.getElementById('lista').innerHTML = html;</pre>
+<h3>CSS: układ na float (częsty w arkuszach CKE)</h3><pre>#lewy  { float: left; width: 30%; }
+#prawy { float: left; width: 70%; }
+footer { clear: both; }</pre>
+<h3>CSS: deklaracje, które padają w prawie każdym arkuszu</h3><pre>body { font-family: Helvetica, sans-serif; background-color: #EEEEEE; }
+header { text-align: center; padding: 20px; }
+img { border-radius: 10px; box-shadow: 5px 5px 10px DimGray; }
+a:hover { color: red; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid black; padding: 5px; }
+li:hover { background-color: Teal; }
+.ukryty { display: none; }</pre>
+<h3>SQL: kwerendy z arkuszy</h3><pre>SELECT nazwa, cena FROM produkty WHERE cena &lt; 100 ORDER BY cena DESC LIMIT 3;
+SELECT p.nazwa, k.nazwa FROM produkty p JOIN kategorie k ON p.kategoria_id = k.id;
+SELECT kategoria_id, COUNT(*) AS ile, AVG(cena) FROM produkty GROUP BY kategoria_id;
+INSERT INTO produkty (nazwa, cena) VALUES ('Mysz', 49.99);
+UPDATE produkty SET cena = cena * 1.1 WHERE kategoria_id = 2;
+DELETE FROM produkty WHERE ilosc = 0;
+ALTER TABLE produkty ADD opis TEXT;
+CREATE USER 'jan'@'localhost' IDENTIFIED BY 'haslo';
+GRANT SELECT, INSERT ON sklep.produkty TO 'jan'@'localhost';</pre>
+<p>Każdą kwerendę wykonaj w phpMyAdmin i zrób zrzut wyniku. Do pliku kwerendy.txt wklej treść zapytań w kolejności z arkusza.</p>` }
 ];
 // Ćwiczenia z grafiki: plik zapisany w praca/grafika jest sprawdzany przez getimagesize (wymiary, format, kanał alfa).
 const GRAFIKA = [
