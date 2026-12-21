@@ -12,7 +12,12 @@ const ABCD2 = {
 ["Zużyty sprzęt komputerowy należy", ["przekazać do punktu zbiórki elektroodpadów", "wyrzucić do pojemnika na plastik", "wyrzucić do odpadów zmieszanych", "spalić"], "Elektroodpady zawierają substancje szkodliwe, dlatego są zbierane osobno."],
 ["Oświetlenie stanowiska pracy z monitorem powinno", ["być równomierne i nie dawać odblasków na ekranie", "padać punktowo prosto na ekran", "być jak najsłabsze", "pochodzić wyłącznie z lampki za monitorem"], "Odblaski i duży kontrast męczą wzrok."],
 ["Podstawowym środkiem ochrony danych przed awarią dysku jest", ["regularne tworzenie kopii zapasowych", "defragmentacja", "zmiana tapety", "wyłączanie zapory sieciowej"], "Tylko kopia na innym nośniku pozwala odzyskać dane."],
-["Program antywirusowy powinien mieć", ["aktualne bazy sygnatur wirusów", "wyłączoną ochronę w czasie rzeczywistym", "dostęp tylko dla administratora sieci", "wyłączone aktualizacje"], "Bez aktualizacji nie rozpozna nowych zagrożeń."]
+["Program antywirusowy powinien mieć", ["aktualne bazy sygnatur wirusów", "wyłączoną ochronę w czasie rzeczywistym", "dostęp tylko dla administratora sieci", "wyłączone aktualizacje"], "Bez aktualizacji nie rozpozna nowych zagrożeń."],
+["Przy oparzeniu termicznym dłoni należy najpierw", ["schładzać oparzone miejsce chłodną wodą przez 10–20 minut", "posmarować oparzenie masłem", "przekłuć pęcherze", "owinąć dłoń ciasno bandażem elastycznym"], "Chłodzenie zatrzymuje uszkadzanie tkanek. Pęcherzy się nie przekłuwa."],
+["Przy krwotoku z rany na przedramieniu należy przede wszystkim", ["ucisnąć ranę opatrunkiem i założyć opatrunek uciskowy", "przemyć ranę spirytusem", "unieść nogi poszkodowanego", "podać leki przeciwbólowe"], "Ucisk bezpośrednio na ranę tamuje krwawienie. Ratownik zakłada rękawiczki."],
+["Prawidłowe ułożenie rąk przy pracy z klawiaturą to", ["przedramiona mniej więcej poziomo, łokcie zgięte pod kątem około 90°", "łokcie wyprostowane", "nadgarstki mocno zgięte w górę", "ręce uniesione powyżej barków"], "Złe ułożenie nadgarstków sprzyja zespołowi cieśni nadgarstka."],
+["Zespół cieśni nadgarstka u osób pracujących przy komputerze wynika najczęściej z", ["długotrwałej pracy z myszą i klawiaturą przy złym ułożeniu nadgarstków", "zbyt jasnego monitora", "promieniowania monitora", "hałasu wentylatora"], "Pomagają podkładka pod nadgarstek i przerwy."],
+["Ogólnoeuropejski numer alarmowy, działający także w Polsce, to", ["112", "997", "911", "100"], "112 to europejski numer alarmowy. 999 to pogotowie, 998 straż pożarna, 997 policja (dziś także przekierowywane na 112)."],
 ],
 2: [
 ["Liczba binarna 11111111 to dziesiętnie", ["255", "256", "127", "512"], "Osiem jedynek to 2⁸ − 1."],
@@ -542,7 +547,19 @@ const ABCD2 = {
 ["Termin „hosting” oznacza", ["usługę udostępniania miejsca na serwerze dla stron", "edytor stron", "przeglądarkę internetową", "język programowania"], "Strona musi gdzieś stać, by była dostępna w sieci."],
 ["Komunikat „Connection refused” najczęściej oznacza, że", ["usługa pod danym adresem i portem nie przyjmuje połączeń", "hasło jest złe", "plik ma zły format", "brakuje uprawnień do zapisu"], "Na przykład wyłączony serwer MySQL."],
 ["„Deprecated” przy funkcji w dokumentacji oznacza, że funkcja", ["jest przestarzała i może zostać usunięta", "jest nowa", "jest najszybsza", "działa tylko na serwerze"], "Lepiej używać zalecanej następczyni."],
-["Termin „user-friendly” oznacza", ["przyjazny dla użytkownika", "dostępny tylko dla administratora", "darmowy", "otwartoźródłowy"], "Opisuje łatwość obsługi interfejsu."]
+["Termin „user-friendly” oznacza", ["przyjazny dla użytkownika", "dostępny tylko dla administratora", "darmowy", "otwartoźródłowy"], "Opisuje łatwość obsługi interfejsu."],
+["Komunikat „This field is required” oznacza, że", ["pole jest wymagane", "pole jest nieprawidłowe", "pole jest zablokowane", "pole jest opcjonalne"], "required: wymagany."],
+["Przycisk „Submit” w formularzu służy do", ["wysłania formularza", "wyczyszczenia formularza", "anulowania", "pobrania pliku"], "Czyszczenie to Reset, anulowanie Cancel."],
+["Komunikat „Invalid input” oznacza", ["nieprawidłowe dane wejściowe", "brak połączenia", "pomyślne zapisanie", "brak uprawnień"], "invalid: nieprawidłowy, input: dane wejściowe."],
+["Termin „upload” oznacza", ["przesłanie pliku z komputera na serwer", "pobranie pliku z serwera", "aktualizację programu", "usunięcie pliku"], "Pobranie to download."],
+["Termin „drop-down list” oznacza", ["listę rozwijaną", "listę numerowaną", "usunięcie listy", "listę zadań"], "W HTML tworzy ją <select>."],
+["Komunikat „Permission denied” oznacza", ["brak uprawnień", "nieprawidłowe hasło", "brak pliku", "przekroczony czas"], "Podobny jest komunikat „Access denied”."],
+["Termin „bug” w programowaniu oznacza", ["błąd w programie", "nową funkcję", "kopię zapasową", "testera"], "Usuwanie błędów to debugging."],
+["Termin „backup” oznacza", ["kopię zapasową", "powrót do poprzedniej strony", "przywracanie danych z kopii", "aktualizację systemu"], "Przywracanie z kopii to restore."],
+["Polecenie „Sign up” na stronie oznacza", ["zarejestruj się (załóż konto)", "zaloguj się", "wyloguj się", "podpisz dokument"], "Logowanie to Sign in lub Log in."],
+["Termin „column” w tabeli bazy danych oznacza", ["kolumnę", "wiersz", "komórkę", "tabelę"], "Wiersz to row."],
+["Komunikat „File not found” oznacza", ["nie znaleziono pliku", "plik jest za duży", "plik jest uszkodzony", "plik został zapisany"], "Serwer WWW zwraca wtedy kod 404."],
+["Termin „settings” w programie oznacza", ["ustawienia", "zapisane pliki", "pomoc", "aktualizacje"], "Często także „preferences”."],
 ],
 8: [
 ["Burza mózgów to metoda", ["zbierania wielu pomysłów bez ich oceniania na początku", "podejmowania decyzji przez kierownika", "oceny pracowników", "rozwiązywania konfliktu przez głosowanie"], "Ocena przychodzi dopiero po zebraniu pomysłów."],
@@ -553,7 +570,12 @@ const ABCD2 = {
 ["Odpowiedzialność zawodowa programisty obejmuje m.in.", ["dotrzymywanie terminów i dbanie o bezpieczeństwo danych", "ukrywanie błędów przed klientem", "kopiowanie cudzego kodu bez licencji", "pracę bez testowania"], "Etyka zawodowa i ochrona danych osobowych to obowiązki."],
 ["Stres w pracy najlepiej ograniczyć przez", ["planowanie zadań i robienie przerw", "pracę bez przerw", "odkładanie zadań na ostatnią chwilę", "unikanie rozmów z zespołem"], "Planowanie zmniejsza presję czasu."],
 ["Negocjacje metodą win-win polegają na", ["szukaniu rozwiązania korzystnego dla obu stron", "wymuszeniu swojego zdania", "całkowitym ustąpieniu", "przerwaniu rozmowy"], "Obie strony coś zyskują."],
-["Zmiany w miejscu pracy (np. nowe narzędzie) warto przyjmować", ["z otwartością, ucząc się nowych rozwiązań", "z oporem, bo stare jest zawsze lepsze", "ignorując je", "dopiero po zgodzie wszystkich klientów"], "Gotowość do zmian należy do kompetencji społecznych."]
+["Zmiany w miejscu pracy (np. nowe narzędzie) warto przyjmować", ["z otwartością, ucząc się nowych rozwiązań", "z oporem, bo stare jest zawsze lepsze", "ignorując je", "dopiero po zgodzie wszystkich klientów"], "Gotowość do zmian należy do kompetencji społecznych."],
+["Komunikacja niewerbalna to przekazywanie informacji przez", ["mimikę, gesty i postawę ciała", "rozmowę telefoniczną", "list e-mail", "notatkę służbową"], "Słowa, mówione i pisane, to komunikacja werbalna."],
+["Macierz Eisenhowera pomaga", ["ustalić kolejność zadań według ich ważności i pilności", "obliczać wynagrodzenia", "projektować bazy danych", "oceniać pracowników"], "Najpierw zadania ważne i pilne, ważne, ale niepilne się planuje, a resztę deleguje lub odrzuca."],
+["Używanie w firmie nielegalnej kopii programu jest", ["naruszeniem praw autorskich i zasad etyki zawodowej", "dozwolone, jeśli program jest drogi", "dozwolone do celów testowych bez licencji", "obowiązkiem administratora"], "Za legalność oprogramowania odpowiada użytkownik i firma."],
+["Aktywne słuchanie polega na", ["skupieniu na rozmówcy, dopytywaniu i parafrazowaniu jego słów", "przerywaniu, by szybciej odpowiedzieć", "słuchaniu i robieniu w tym czasie czegoś innego", "unikaniu pytań"], "Parafraza („czyli chodzi o…”) potwierdza, że dobrze się rozumie."],
+["Ochrona danych osobowych klientów w aplikacji wymaga m.in.", ["zbierania tylko potrzebnych danych i zabezpieczenia ich przed nieuprawnionym dostępem", "publikowania danych na stronie", "przechowywania haseł zwykłym tekstem", "przekazywania danych dowolnym firmom"], "Tego wymaga RODO."],
 ]
 };
 for (const [d, lista] of Object.entries(ABCD2)) lista.forEach(([p, o, w, kod], i) => ABCD.push({ id: `d${d}-${i + 1}`, d: +d, p, o, w, kod }));
