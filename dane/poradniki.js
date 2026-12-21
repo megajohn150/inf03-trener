@@ -168,7 +168,68 @@ DELETE FROM produkty WHERE ilosc = 0;
 ALTER TABLE produkty ADD opis TEXT;
 CREATE USER 'jan'@'localhost' IDENTIFIED BY 'haslo';
 GRANT SELECT, INSERT ON sklep.produkty TO 'jan'@'localhost';</pre>
-<p>Każdą kwerendę wykonaj w phpMyAdmin i zrób zrzut wyniku. Do pliku kwerendy.txt wklej treść zapytań w kolejności z arkusza.</p>` }
+<p>Każdą kwerendę wykonaj w phpMyAdmin i zrób zrzut wyniku. Do pliku kwerendy.txt wklej treść zapytań w kolejności z arkusza.</p>` },
+{ id: 'teoria', tytul: 'Teoria w pigułce', opis: 'Tabele do części pisemnej: liczby, porty, licencje, formaty, SQL, HTTP i bezpieczeństwo.', tresc: `
+<p>Fakty, które w części pisemnej wracają w różnych wersjach. Każdy z nich ćwiczysz też w pytaniach ABCD.</p>
+<h3>Systemy liczbowe</h3>
+<table><tr><th>Dziesiętnie</th><th>Binarnie</th><th>Szesnastkowo</th></tr>
+<tr><td>10</td><td>1010</td><td>A</td></tr><tr><td>15</td><td>1111</td><td>F</td></tr><tr><td>16</td><td>1 0000</td><td>10</td></tr>
+<tr><td>100</td><td>110 0100</td><td>64</td></tr><tr><td>255</td><td>1111 1111</td><td>FF</td></tr></table>
+<p>Binarnie na szesnastkowo: grupy po 4 bity od prawej. Na dziesiętnie: sumuj potęgi dwójki (128, 64, 32, 16, 8, 4, 2, 1). 1 bajt = 8 bitów, 1 KiB = 1024 B, 1 MiB = 1024 KiB.</p>
+<h3>Porty i protokoły</h3>
+<table><tr><th>Usługa</th><th>Port</th><th>Do czego</th></tr>
+<tr><td>HTTP / HTTPS</td><td>80 / 443</td><td>strony WWW, HTTPS szyfrowane TLS</td></tr>
+<tr><td>FTP</td><td>21 (dane 20)</td><td>przesyłanie plików, bez szyfrowania</td></tr>
+<tr><td>SSH / SFTP</td><td>22</td><td>zdalny terminal, szyfrowane przesyłanie plików</td></tr>
+<tr><td>SMTP</td><td>25</td><td>wysyłanie poczty</td></tr>
+<tr><td>POP3 / IMAP</td><td>110 / 143</td><td>odbieranie poczty (IMAP trzyma pocztę na serwerze)</td></tr>
+<tr><td>DNS</td><td>53</td><td>nazwa domeny na adres IP</td></tr>
+<tr><td>MySQL / MariaDB</td><td>3306</td><td>serwer baz danych</td></tr></table>
+<p>DHCP przydziela adresy IP. IPv4 ma 32 bity, IPv6 128 bitów. 127.0.0.1 (localhost) to ten sam komputer.</p>
+<h3>Licencje</h3>
+<table><tr><th>Licencja</th><th>Co wolno</th></tr>
+<tr><td>GNU GPL</td><td>używać, zmieniać i rozpowszechniać z kodem; zmiany na tej samej licencji (copyleft)</td></tr>
+<tr><td>freeware</td><td>używać za darmo bez limitu czasu, zwykle bez kodu</td></tr>
+<tr><td>shareware / trial</td><td>używać za darmo przez pewien czas lub z ograniczeniami</td></tr>
+<tr><td>adware</td><td>darmowy w zamian za reklamy</td></tr>
+<tr><td>OEM</td><td>tylko z komputerem, z którym kupiono</td></tr>
+<tr><td>public domain</td><td>wszystko, prawa majątkowe wygasły</td></tr>
+<tr><td>CC BY / NC / ND / SA</td><td>podaj autora / tylko niekomercyjnie / bez przeróbek / przeróbki na tej samej licencji</td></tr></table>
+<p>Prawa osobiste (autorstwo) nie wygasają. Majątkowe trwają 70 lat od śmierci twórcy.</p>
+<h3>Grafika i multimedia</h3>
+<table><tr><th>Format</th><th>Cechy</th></tr>
+<tr><td>JPEG</td><td>rastrowy, kompresja stratna, bez przezroczystości, zdjęcia</td></tr>
+<tr><td>PNG</td><td>rastrowy, bezstratny, kanał alfa</td></tr>
+<tr><td>GIF</td><td>do 256 kolorów, animacja, przezroczystość bez półprzezroczystości</td></tr>
+<tr><td>SVG</td><td>wektorowy, oparty na XML, skaluje się bez strat</td></tr>
+<tr><td>WebP</td><td>nowoczesny format WWW, stratny i bezstratny, alfa</td></tr>
+<tr><td>BMP / TIFF</td><td>duże pliki bez strat; TIFF w poligrafii</td></tr>
+<tr><td>XCF / PSD</td><td>pliki robocze z warstwami (GIMP / Photoshop)</td></tr>
+<tr><td>MP3, AAC / FLAC, WAV</td><td>dźwięk stratny / bezstratny lub nieskompresowany</td></tr>
+<tr><td>MP4, MKV, AVI</td><td>kontenery wideo; H.264 to kodek</td></tr></table>
+<p>RGB: światło, ekran, model addytywny. CMYK: druk, model subtraktywny (K = czarny). HSL: odcień, nasycenie, jasność. Głębia 8 bitów = 256 kolorów, 24 bity = 16 777 216. Rozmiar bitmapy = szerokość × wysokość × bajty na piksel (24 bity = 3 B). Druk 300 dpi, ekran liczy się w pikselach. CD audio: 44,1 kHz, 16 bitów.</p>
+<h3>Bazy danych</h3>
+<table><tr><th>Grupa</th><th>Polecenia</th></tr>
+<tr><td>DDL (definicja)</td><td>CREATE, ALTER, DROP, TRUNCATE</td></tr>
+<tr><td>DML (dane)</td><td>SELECT, INSERT, UPDATE, DELETE</td></tr>
+<tr><td>DCL (uprawnienia)</td><td>GRANT, REVOKE</td></tr>
+<tr><td>TCL (transakcje)</td><td>START TRANSACTION, COMMIT, ROLLBACK</td></tr></table>
+<p>Kolejność klauzul: SELECT … FROM … JOIN … ON … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT. WHERE filtruje wiersze, HAVING grupy. NULL sprawdza się przez IS NULL. DELETE usuwa wiersze, TRUNCATE też, ale zeruje AUTO_INCREMENT, a DROP usuwa całą tabelę.</p>
+<p>1NF: wartości atomowe. 2NF: kolumny zależą od całego klucza. 3NF: brak zależności między kolumnami niekluczowymi. ACID: atomowość, spójność, izolacja, trwałość. Klucz obcy wskazuje klucz główny innej tabeli, relację wiele do wielu robi się tabelą pośrednią.</p>
+<h3>Kody HTTP</h3>
+<table><tr><th>Kod</th><th>Znaczenie</th></tr>
+<tr><td>200</td><td>OK</td></tr><tr><td>301 / 302</td><td>przekierowanie trwałe / tymczasowe</td></tr>
+<tr><td>403</td><td>brak uprawnień</td></tr><tr><td>404</td><td>nie znaleziono</td></tr><tr><td>500</td><td>błąd serwera</td></tr></table>
+<h3>Bezpieczeństwo aplikacji</h3>
+<table><tr><th>Atak</th><th>Ochrona</th></tr>
+<tr><td>SQL injection</td><td>zapytania przygotowane, mysqli_real_escape_string, rzutowanie (int)</td></tr>
+<tr><td>XSS</td><td>htmlspecialchars przy wypisywaniu danych od użytkownika</td></tr>
+<tr><td>kradzież haseł z bazy</td><td>password_hash i password_verify, nigdy zwykły tekst</td></tr>
+<tr><td>obejście walidacji</td><td>sprawdzanie danych także w PHP, nie tylko w JS</td></tr></table>
+<h3>Programowanie</h3>
+<p>Schemat blokowy: owal start i stop, prostokąt operacja, równoległobok wejście i wyjście, romb warunek. Klasa to szablon, obiekt to jej instancja. Hermetyzacja: private, protected, public. Dziedziczenie: klasa potomna rozszerza bazową. Polimorfizm: ta sama metoda działa różnie w różnych klasach. Rekurencja wymaga warunku stopu. Wyszukiwanie binarne działa tylko na posortowanej tablicy.</p>
+<h3>BHP</h3>
+<p>Oczy 40–75 cm od ekranu, górna krawędź monitora na wysokości oczu lub niżej, okno z boku. Po każdej godzinie pracy przy komputerze 5 minut przerwy. Pożar urządzenia pod napięciem: gaśnica CO₂. Porażenie prądem: najpierw odłącz prąd. Nieprzytomny, oddycha: pozycja boczna ustalona. RKO: 30 uciśnięć i 2 oddechy. Numer alarmowy 112.</p>` }
 ];
 // Ćwiczenia z grafiki: plik zapisany w praca/grafika jest sprawdzany przez getimagesize (wymiary, format, kanał alfa).
 const GRAFIKA = [
