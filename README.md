@@ -42,7 +42,7 @@ wykonują, a wynik jest porównywany z wynikiem wzorcowego rozwiązania.
 | **Praktyka** | 151 zadań w 30 tematach, każdy temat z krótką lekcją: SQL 51 (z użytkownikami i uprawnieniami), PHP 35, HTML 20, CSS 20, JavaScript 25 |
 | **Teoria** | 603 pytania ABCD z 7 działów, losowane serie po 10 (najpierw te, w których się mylisz) |
 | **Egzamin ABCD** | 40 pytań w 60 minut, jak na prawdziwym egzaminie |
-| **Arkusze** | 4 arkusze próbne oceniane automatycznie (PHP: „Wypożyczalnia rowerów”, „Biblioteka szkolna”; JS: „Catering Smakosz”, „Schronisko Łapa”) oraz 11 prawdziwych sesji CKE z zegarem 150 minut, oceną z AI i ręcznym wpisem punktów |
+| **Arkusze** | 6 arkuszy próbnych ocenianych automatycznie (PHP: „Wypożyczalnia rowerów”, „Biblioteka szkolna”, „Kino Kadr”; JS: „Catering Smakosz”, „Schronisko Łapa”, „Planer treningu”) oraz 11 prawdziwych sesji CKE z zegarem 150 minut, oceną z AI i ręcznym wpisem punktów |
 | **Poradniki** | egzamin krok po kroku, GIMP z 5 ćwiczeniami sprawdzanymi automatycznie, phpMyAdmin i zrzuty ekranu, ściąga ze wzorcami HTML, PHP, JS, CSS i kwerend, teoria w pigułce (tabele do części pisemnej) |
 | **Powtórka** | wraca do zrobionych zadań, zaczynając od tych, które nie wyszły |
 
@@ -88,7 +88,7 @@ Postęp zapisuje się w `dane/postep.json`, a gdy serwer nie odpowiada, w pamię
 
 3. Kliknij dwukrotnie `start.command`. Strona otworzy się pod adresem http://127.0.0.1:8003. Zamknięcie okna terminala wyłącza serwer.
 
-Rozwiązania arkuszy próbnych zapisuj w `praca/probny1/` … `praca/probny4/`, a ćwiczenia z grafiki w `praca/grafika/`.
+Rozwiązania arkuszy próbnych zapisuj w `praca/probny1/` … `praca/probny6/`, a ćwiczenia z grafiki w `praca/grafika/`.
 
 ## Testy
 

@@ -1,0 +1,4 @@
+SELECT nazwa, kcal_min FROM cwiczenia WHERE nazwa LIKE '%rower%';
+SELECT osoby.imie, SUM(treningi.minuty) FROM treningi JOIN osoby ON treningi.osoba_id = osoby.id GROUP BY osoby.id, osoby.imie ORDER BY SUM(treningi.minuty) DESC;
+SELECT cwiczenia.nazwa FROM cwiczenia LEFT JOIN treningi ON treningi.cwiczenie_id = cwiczenia.id WHERE treningi.id IS NULL;
+INSERT INTO osoby (imie, miasto) VALUES ('Lena', 'Opole');

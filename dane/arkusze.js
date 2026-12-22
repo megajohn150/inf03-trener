@@ -14,6 +14,14 @@ const adopcja = (k, imie, email, zgoda, zwierze = 0) => {
   d.getElementById('wyslij').click();
   return d.getElementById('komunikat').textContent.trim();
 };
+// trening: wybiera aktywność (id albo null), wpisuje minuty, klika „Dodaj” i zwraca komunikat oraz wiersze tabeli jako „komórka|komórka|…”.
+const trening = (k, aktywnosc, minuty, intensywnie = false) => {
+  const d = k.doc;
+  d.querySelectorAll('input[name=aktywnosc]').forEach(r => { r.checked = r.id === aktywnosc; });
+  d.getElementById('minuty').value = minuty; d.getElementById('intensywnie').checked = intensywnie;
+  d.getElementById('dodaj').click();
+  return { komunikat: d.getElementById('komunikat').textContent.trim(), wiersze: wiersze(d, '#lista').map(r => [...r.querySelectorAll('td')].map(c => c.textContent.trim()).join('|')) };
+};
 // wiersze tabeli z danymi (bez wiersza nagłówków)
 const wiersze = (doc, sel) => [...doc.querySelectorAll(sel + ' tr')].filter(tr => tr.querySelector('td'));
 // style tylko w styl.css: sprawdzane w źródle, bo skrypt strony może sam ustawić atrybut style
@@ -361,6 +369,78 @@ const ARKUSZE = [{
     ['Skrypt', 'Skrypt 3: „Nie ma takiego filmu” dla złego id i bez id', k => [k.get[1], k.get[2]].every(d => /^Nie ma takiego filmu$/.test(d.getElementById('szczegoly')?.textContent.trim()))],
     ['Skrypt', 'Skrypt 3: parametr zabezpieczony przed SQL injection', k => { const kod = k.pliki['film.php']; return /\$_(GET|REQUEST)/.test(kod) && /\(int\)|intval\s*\(|real_escape_string|prepare\s*\(|FILTER_VALIDATE_INT/i.test(kod); }],
     ['Skrypt', 'Skrypt 4: tabela seansów filmu, cena w zł', k => { const s = k.get[0], w = wiersze(s, '#szczegoly').map(r => [...r.querySelectorAll('td')].map(x => x.textContent.trim()).join('|')); return [...s.querySelectorAll('#szczegoly th')].map(x => x.textContent.trim()).join() === 'Data,Godzina,Sala,Cena' && w.slice(-2).join() === '2026-05-15|20:15|Duża|28 zł,2026-05-16|18:00|Mała|28 zł' && (w.length === 2 || w.length === 3 && w[0].startsWith('2026-05-13')); }],
+    ['Ręcznie', 'Zrzuty pokazują cały ekran z paskiem zadań', null],
+    ['Ręcznie', 'Nazwy zmiennych są po polsku lub angielsku i mówią, co zawierają', null]
+  ]
+},
+{
+  id: 'probny6', tytul: 'Planer treningu', rodzaj: 'JavaScript: pola wyboru i tabela', strona: 'trening.html', minuty: 150,
+  bloki: ['#dodawanie', '#tydzien'],
+  tresc: `
+<p>Przygotuj planer, który liczy kalorie i dopisuje treningi do tabeli. Pliki startowe: <a href="arkusze/probny6/baza.sql" download>baza.sql</a> i <a href="arkusze/probny6/hantle.jpg" download>hantle.jpg</a>. Rezultaty zapisuj w folderze <code>praca/probny6</code>.</p>
+<h3>Baza danych</h3>
+<ol><li>Utwórz bazę <code>trening</code> i zaimportuj <code>baza.sql</code>. Zrzut: <code>import.png</code>.</li>
+<li>Zapytania zapisz w <code>kwerendy.txt</code> (każde zakończ średnikiem), zrzuty jako <code>kw1.png</code>–<code>kw4.png</code>:
+<ul><li>1: jedynie nazwa i liczba kalorii na minutę ćwiczeń, które mają w nazwie słowo „rower”</li>
+<li>2: jedynie imię osoby i suma minut jej treningów, od największej sumy (relacja)</li>
+<li>3: jedynie nazwa ćwiczeń, których nikt jeszcze nie wykonał</li>
+<li>4: dodanie do tabeli <code>osoby</code> osoby o imieniu Lena z miasta Opole (numer nadaje baza)</li></ul></li></ol>
+<h3>Grafika</h3><p>Usuń białe tło z <code>hantle.jpg</code> (600 × 600), przeskaluj obraz do 120 × 120 px i zapisz z przezroczystością jako <code>ikona.png</code>.</p>
+<h3>Strona trening.html</h3>
+<ul><li>HTML5, język polski, kodowanie UTF-8, tytuł „Planer treningu”, styl w pliku <code>styl.css</code>.</li>
+<li><b>Nagłówek</b> (<code>header</code>): obraz <code>ikona.png</code> z tekstem alternatywnym „Hantle” i nagłówek pierwszego stopnia „Planer treningu”.</li>
+<li><b>Sekcja</b> <code>section</code> o id <code>dodawanie</code>: nagłówek drugiego stopnia „Dodaj trening”; trzy pola jednokrotnego wyboru o nazwie <code>aktywnosc</code> i id <code>bieganie</code>, <code>rower</code>, <code>plywanie</code> z etykietami „Bieganie”, „Rower”, „Pływanie” (na początku żadne nie jest zaznaczone); pole numeryczne <code>minuty</code>; pole wyboru <code>intensywnie</code> z etykietą „Trening intensywny”; przycisk <code>dodaj</code> „Dodaj”; pusty akapit <code>komunikat</code>; suwak <code>rozmiar</code> od 12 do 24, ustawiony na 16. Podane nazwy to id, a każde pole ma etykietę.</li>
+<li><b>Sekcja</b> <code>section</code> o id <code>tydzien</code>: nagłówek drugiego stopnia „Mój tydzień”, tabela o id <code>lista</code> z nagłówkami „Aktywność”, „Minuty”, „Kalorie”, „Usuwanie” i akapit o id <code>suma</code> z tekstem „Razem: 0 kcal”.</li>
+<li><b>Stopka</b>: akapit „Stronę wykonał: ” i Twój numer.</li></ul>
+<h3>Styl styl.css</h3>
+<ul><li>Cała strona: krój Arial.</li><li>Nagłówek i stopka: tło DarkSlateGray, biały tekst, wyrównanie do środka.</li>
+<li>Sekcje obok siebie, szerokości 40% i 60%; na ekranach do 700 px jedna pod drugą. Sekcja dodawania: tło Linen.</li>
+<li>Tabela: szerokość 100%, tekst 16 px, nagłówki z tłem Coral.</li>
+<li>Przyciski: tło Coral, bez obramowania, zaokrąglenie rogów 6 px, kursor w kształcie dłoni; po najechaniu tło DarkOrange.</li>
+<li>Akapit <code>suma</code>: pogrubiony, wyrównany do prawej.</li></ul>
+<h3>Skrypt JavaScript</h3>
+<ul><li>Kliknięcie <code>dodaj</code> bez wybranej aktywności wypisuje w akapicie <code>komunikat</code> „Wybierz aktywność”, a bez liczby minut albo z liczbą mniejszą niż 1: „Podaj liczbę minut”. Tabela się wtedy nie zmienia.</li>
+<li>W przeciwnym razie do tabeli dochodzi wiersz: nazwa aktywności, minuty, kalorie i przycisk „Usuń”, a komunikat to „Dodano: NAZWA”.</li>
+<li>Kalorie na minutę: bieganie 10, rower 8, pływanie 9. Trening intensywny to o 20% więcej. Wynik zaokrąglij do liczby całkowitej.</li>
+<li>Kliknięcie „Usuń” usuwa swój wiersz. Po każdym dodaniu i usunięciu akapit <code>suma</code> pokazuje „Razem: N kcal”.</li>
+<li>Przesunięcie suwaka zmienia wielkość tekstu tabeli na wybraną liczbę pikseli.</li></ul>`,
+  kwerendy: [
+    { id: 'p6k1', wzor: "SELECT nazwa, kcal_min FROM cwiczenia WHERE nazwa LIKE '%rower%'", zle: "SELECT nazwa, kcal_min FROM cwiczenia WHERE nazwa = 'rower'" },
+    { id: 'p6k2', wzor: 'SELECT o.imie, SUM(t.minuty) FROM treningi t JOIN osoby o ON t.osoba_id = o.id GROUP BY o.id, o.imie ORDER BY SUM(t.minuty) DESC', zle: 'SELECT o.imie, COUNT(t.minuty) FROM treningi t JOIN osoby o ON t.osoba_id = o.id GROUP BY o.id, o.imie ORDER BY COUNT(t.minuty) DESC', kolejnosc: true },
+    { id: 'p6k3', wzor: 'SELECT nazwa FROM cwiczenia WHERE id NOT IN (SELECT cwiczenie_id FROM treningi)', zle: 'SELECT nazwa FROM cwiczenia WHERE id IN (SELECT cwiczenie_id FROM treningi)' },
+    { id: 'p6k4', wzor: "INSERT INTO osoby (imie, miasto) VALUES ('Lena', 'Opole')", zle: "INSERT INTO osoby (imie, miasto) VALUES ('Lena', 'Lublin')", sprawdz: 'SELECT * FROM osoby' } ],
+  // Kryteria liczone po kolei: stan początkowy stoi przed tymi, które klikają. trening() dodaje wiersze, więc skrypt sprawdzają różnice.
+  kryteria: [
+    ['Baza', 'Import udokumentowany w import.png', k => 'import.png' in k.pliki],
+    ['Baza', 'Zapytanie 1: „rower” w nazwie', k => k.kw[0]], ['Baza', 'Zapytanie 2: suma minut, od największej', k => k.kw[1]],
+    ['Baza', 'Zapytanie 3: ćwiczenia bez treningów', k => k.kw[2]], ['Baza', 'Zapytanie 4: nowa osoba', k => k.kw[3]],
+    ['Baza', 'Zrzuty kw1.png–kw4.png', k => [1, 2, 3, 4].every(n => `kw${n}.png` in k.pliki)],
+    ['Zawartość', 'ikona.png: 120 × 120 px, PNG z przezroczystością', k => { const g = k.pliki['ikona.png']; return g && g[0] === 120 && g[1] === 120 && g.mime === 'image/png' && g.alfa; }],
+    ['Zawartość', 'HTML5, język polski, kodowanie, tytuł', k => k.doc.doctype?.name === 'html' && k.doc.documentElement.lang === 'pl' && /charset/i.test(k.php) && k.doc.title.trim() === 'Planer treningu'],
+    ['Zawartość', 'Nagłówek: ikona z tekstem alternatywnym i h1', k => k.doc.querySelector('header img[src="ikona.png"]')?.alt === 'Hantle' && k.doc.querySelector('header h1')?.textContent.trim() === 'Planer treningu'],
+    ['Zawartość', 'Sekcje dodawanie i tydzien, nagłówki h2, stopka', k => /Dodaj trening/.test(k.doc.querySelector('section#dodawanie h2')?.textContent) && /Mój tydzień/.test(k.doc.querySelector('section#tydzien h2')?.textContent) && /Stronę wykonał/.test(k.doc.querySelector('footer')?.textContent)],
+    ['Zawartość', 'Trzy pola radio w jednej grupie, żadne niezaznaczone na początku', k => { const r = [...k.doc.querySelectorAll('#dodawanie input[type=radio][name=aktywnosc]')]; return r.map(x => x.id).join() === 'bieganie,rower,plywanie' && r.every(x => !x.defaultChecked); }],
+    ['Zawartość', 'Minuty, trening intensywny, przycisk, suwak 12–24', k => { const s = k.doc.querySelector('input#rozmiar[type=range]'); return k.doc.querySelector('input#minuty[type=number]') && k.doc.querySelector('input#intensywnie[type=checkbox]') && /Dodaj/.test(k.doc.getElementById('dodaj')?.textContent || k.doc.getElementById('dodaj')?.value) && s.min === '12' && s.max === '24' && s.defaultValue === '16'; }],
+    ['Zawartość', 'Każde pole ma etykietę', k => { const p = [...k.doc.querySelectorAll('#dodawanie input:not([type=button], [type=submit])')]; return p.length === 6 && p.every(x => x.labels.length > 0) && ['Bieganie', 'Rower', 'Pływanie'].every((t, i) => p[i].labels[0].textContent.trim() === t); }],
+    ['Zawartość', 'Tabela z czterema nagłówkami i „Razem: 0 kcal”', k => [...k.doc.querySelectorAll('table#lista th')].map(x => x.textContent.trim()).join() === 'Aktywność,Minuty,Kalorie,Usuwanie' && k.doc.getElementById('suma')?.textContent.trim() === 'Razem: 0 kcal' && k.doc.getElementById('komunikat')?.textContent.trim() === ''],
+    ['Działanie', 'Dołączony styl.css, bez stylów w HTML', bezStylowWHtml],
+    ['Działanie', 'Szeroki ekran: sekcje obok siebie', k => Math.abs(k.szeroko.top[0] - k.szeroko.top[1]) < 3 && k.szeroko.left[0] < k.szeroko.left[1]],
+    ['Działanie', 'Do 700 px: jedna pod drugą', k => k.wasko.top[0] < k.wasko.top[1] && /@media/.test(k.css)],
+    ['Styl', 'Krój Arial', k => /arial/i.test(k.styl('body').fontFamily)],
+    ['Styl', 'Nagłówek i stopka: DarkSlateGray, biały tekst, do środka', k => ['header', 'footer'].every(s => k.styl(s).backgroundColor === 'rgb(47, 79, 79)' && k.styl(s).color === 'rgb(255, 255, 255)' && k.styl(s).textAlign === 'center')],
+    ['Styl', 'Szerokości 40% i 60%, tło dodawania Linen', k => { const [a, b] = k.szeroko.width; return Math.abs(a / (a + b) - .4) < .02 && k.styl('#dodawanie').backgroundColor === 'rgb(250, 240, 230)'; }],
+    ['Styl', 'Tabela: pełna szerokość, 16 px, nagłówki Coral', k => { const t = k.doc.getElementById('lista'), s = k.win.getComputedStyle(t.parentElement); return t.offsetWidth >= t.parentElement.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 2 && k.styl('#lista').fontSize === '16px' && k.styl('#lista th').backgroundColor === 'rgb(255, 127, 80)'; }],
+    ['Styl', 'Przyciski: Coral, bez obramowania, zaokrąglenie, kursor dłoni', k => { const s = k.styl('#dodaj'); return s.backgroundColor === 'rgb(255, 127, 80)' && (s.borderTopStyle === 'none' || s.borderTopWidth === '0px') && s.borderTopLeftRadius === '6px' && s.cursor === 'pointer'; }],
+    ['Styl', 'Przyciski: DarkOrange po najechaniu', k => /(button|input[^{},]*|#dodaj)\s*:hover[^}]*background(-color)?\s*:\s*(darkorange\b|#ff8c00)/i.test(k.css)],
+    ['Styl', 'Suma: pogrubiona, do prawej', k => +k.styl('#suma').fontWeight >= 700 && /right|end/.test(k.styl('#suma').textAlign)],
+    ['Skrypt', 'Bez aktywności: „Wybierz aktywność”, tabela bez zmian', k => { const t = trening(k, null, 30); return t.komunikat === 'Wybierz aktywność' && t.wiersze.length === 0; }],
+    ['Skrypt', 'Bez minut i z 0: „Podaj liczbę minut”, tabela bez zmian', k => ['', '0'].every(m => { const t = trening(k, 'rower', m); return t.komunikat === 'Podaj liczbę minut' && t.wiersze.length === 0; })],
+    ['Skrypt', 'Bieganie 30 min: wiersz z 300 kcal i „Dodano: Bieganie”', k => { const t = trening(k, 'bieganie', 30); return t.komunikat === 'Dodano: Bieganie' && t.wiersze.at(-1).startsWith('Bieganie|30|300|'); }],
+    ['Skrypt', 'Rower i pływanie: 8 i 9 kcal na minutę', k => trening(k, 'rower', 25).wiersze.at(-1).startsWith('Rower|25|200|') && trening(k, 'plywanie', 20).wiersze.at(-1).startsWith('Pływanie|20|180|')],
+    ['Skrypt', 'Trening intensywny: 20% więcej, zaokrąglone', k => trening(k, 'plywanie', 7, true).wiersze.at(-1).startsWith('Pływanie|7|76|')],
+    ['Skrypt', 'Suma rośnie po każdym dodaniu', k => { const n = () => +k.doc.getElementById('suma').textContent.match(/^Razem: (\d+) kcal$/)[1], a = n(); trening(k, 'bieganie', 10); return n() === a + 100; }],
+    ['Skrypt', '„Usuń” usuwa swój wiersz i poprawia sumę', k => { const r = () => wiersze(k.doc, '#lista'), n = () => parseInt(k.doc.getElementById('suma').textContent.replace(/\D+/, '')); trening(k, 'rower', 11); trening(k, 'bieganie', 12); const ile = r().length, a = n(), w = r().at(-2); const p = w.querySelector('button, input[type=button]'); if (!/Usuń/.test(p.textContent || p.value)) return false; p.click(); return r().length === ile - 1 && !r().includes(w) && /Bieganie/.test(r().at(-1).textContent) && n() === a - 88; }],
+    ['Skrypt', 'Suwak zmienia wielkość tekstu tabeli', k => { const s = k.doc.getElementById('rozmiar'), ustaw = v => { s.value = v; for (const z of ['input', 'change']) s.dispatchEvent(new k.win.Event(z, { bubbles: true })); return k.styl('#lista').fontSize; }; return ustaw(22) === '22px' && ustaw(13) === '13px'; }],
     ['Ręcznie', 'Zrzuty pokazują cały ekran z paskiem zadań', null],
     ['Ręcznie', 'Nazwy zmiennych są po polsku lub angielsku i mówią, co zawierają', null]
   ]

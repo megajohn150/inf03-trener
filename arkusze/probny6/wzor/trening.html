@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Planer treningu</title>
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <header><img src="ikona.png" alt="Hantle"><h1>Planer treningu</h1></header>
+  <main>
+    <section id="dodawanie">
+      <h2>Dodaj trening</h2>
+      <p>
+        <input type="radio" name="aktywnosc" id="bieganie" value="10"> <label for="bieganie">Bieganie</label><br>
+        <input type="radio" name="aktywnosc" id="rower" value="8"> <label for="rower">Rower</label><br>
+        <input type="radio" name="aktywnosc" id="plywanie" value="9"> <label for="plywanie">Pływanie</label>
+      </p>
+      <p><label for="minuty">Liczba minut:</label> <input type="number" id="minuty" min="1"></p>
+      <p><input type="checkbox" id="intensywnie"> <label for="intensywnie">Trening intensywny</label></p>
+      <button type="button" id="dodaj">Dodaj</button>
+      <p id="komunikat"></p>
+      <p><label for="rozmiar">Wielkość tekstu tabeli:</label> <input type="range" id="rozmiar" min="12" max="24" value="16"></p>
+    </section>
+    <section id="tydzien">
+      <h2>Mój tydzień</h2>
+      <table id="lista">
+        <tr><th>Aktywność</th><th>Minuty</th><th>Kalorie</th><th>Usuwanie</th></tr>
+      </table>
+      <p id="suma">Razem: 0 kcal</p>
+    </section>
+  </main>
+  <footer><p>Stronę wykonał: 00000000000</p></footer>
+  <script>
+    const lista = document.getElementById('lista');
+    const komunikat = document.getElementById('komunikat');
+
+    function policzSume() {
+      let suma = 0;
+      for (const wiersz of lista.querySelectorAll('tr')) {
+        const komorki = wiersz.querySelectorAll('td');
+        if (komorki.length > 0) suma += Number(komorki[2].textContent);
+      }
+      document.getElementById('suma').textContent = 'Razem: ' + suma + ' kcal';
+    }
+
+    document.getElementById('dodaj').addEventListener('click', () => {
+      const aktywnosc = document.querySelector('input[name=aktywnosc]:checked');
+      const minuty = Number(document.getElementById('minuty').value);
+      if (aktywnosc === null) { komunikat.textContent = 'Wybierz aktywność'; return; }
+      if (minuty < 1) { komunikat.textContent = 'Podaj liczbę minut'; return; }
+
+      let kalorie = Number(aktywnosc.value) * minuty;
+      if (document.getElementById('intensywnie').checked) kalorie = kalorie * 1.2;
+      kalorie = Math.round(kalorie);
+
+      const nazwa = document.querySelector('label[for=' + aktywnosc.id + ']').textContent;
+      const wiersz = lista.insertRow();
+      for (const tekst of [nazwa, minuty, kalorie]) wiersz.insertCell().textContent = tekst;
+      const przycisk = document.createElement('button');
+      przycisk.textContent = 'Usuń';
+      przycisk.addEventListener('click', () => { wiersz.remove(); policzSume(); });
+      wiersz.insertCell().appendChild(przycisk);
+
+      komunikat.textContent = 'Dodano: ' + nazwa;
+      policzSume();
+    });
+
+    document.getElementById('rozmiar').addEventListener('input', (zdarzenie) => {
+      lista.style.fontSize = zdarzenie.target.value + 'px';
+    });
+  </script>
+</body>
+</html>
