@@ -576,8 +576,8 @@ async function ocenArkusz(a, gdzie) {
       const dane = new URLSearchParams(new FormData(form ?? undefined));
       if (pole) { dane.set(pole.name, a.post.wartosc); opis = await (await fetch(url, { method: 'POST', body: dane })).text(); }
     }
-    // get: ta sama strona otwarta z parametrami w adresie, jako osobne dokumenty do sprawdzenia
-    const get = await Promise.all((a.get || []).map(async q => new DOMParser().parseFromString(await (await fetch(`${url}?${q}`)).text(), 'text/html')));
+    // get: ta sama strona z parametrami w adresie albo inny plik (film.php?id=1), jako osobne dokumenty do sprawdzenia
+    const get = await Promise.all((a.get || []).map(async q => new DOMParser().parseFromString(await (await fetch(/^\w+\.php/.test(q) ? `praca/${a.id}/${q}` : `${url}?${q}`)).text(), 'text/html')));
     const k = { pliki, kw, doc, win, styl, szeroko, wasko, opis, get, php: pliki[a.strona], css: pliki['styl.css'] || '' };
     const wyniki = a.kryteria.map(([, , f]) => { if (!f) return null; try { return !!f(k); } catch { return false; } });
     gdzie.querySelector('.criteria').innerHTML = a.kryteria.map(([r, t], n) => wyniki[n] === null

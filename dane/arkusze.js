@@ -292,4 +292,76 @@ const ARKUSZE = [{
     ['Ręcznie', 'Zrzuty pokazują cały ekran z paskiem zadań', null],
     ['Ręcznie', 'Nazwy zmiennych są po polsku lub angielsku i mówią, co zawierają', null]
   ]
+},
+{
+  id: 'probny5', tytul: 'Kino Kadr', rodzaj: 'PHP: dwie strony i parametr id', strona: 'repertuar.php', minuty: 150,
+  bloki: ['#filmy', '#dzis'], get: ['film.php?id=1', 'film.php?id=999', 'film.php'],
+  tresc: `
+<p>Przygotuj witrynę kina: listę filmów i stronę wybranego filmu. Pliki startowe: <a href="arkusze/probny5/baza.sql" download>baza.sql</a>, <a href="arkusze/probny5/kino.jpg" download>kino.jpg</a> i plakaty ${[1, 2, 3, 4, 5, 6].map(n => `<a href="arkusze/probny5/film${n}.jpg" download>film${n}.jpg</a>`).join(', ')}. Rezultaty zapisuj w folderze <code>praca/probny5</code> (skopiuj tam też plakaty).</p>
+<h3>Baza danych</h3>
+<ol><li>Utwórz bazę <code>kino</code> i zaimportuj <code>baza.sql</code>. Zrzut: <code>import.png</code>.</li>
+<li>Zapytania zapisz w <code>kwerendy.txt</code> (każde zakończ średnikiem), zrzuty jako <code>kw1.png</code>–<code>kw4.png</code>:
+<ul><li>1: jedynie tytuł i czas filmów dłuższych niż 120 minut, od najdłuższego</li>
+<li>2: jedynie tytuł filmu, nazwa sali i godzina seansów z 15 maja 2026 (relacja trzech tabel)</li>
+<li>3: jedynie nazwa sali i liczba seansów, tylko sale, w których są więcej niż 2 seanse</li>
+<li>4: usunięcie seansów sprzed 15 maja 2026. Wykonaj je po zrobieniu zrzutów zapytań 2 i 3</li></ul></li></ol>
+<h3>Grafika</h3><p>Wykadruj ze środka <code>kino.jpg</code> (1200 × 600) pas 1200 × 400 px, przeskaluj go do 600 × 200 px i zapisz jako <code>baner.jpg</code>.</p>
+<h3>Strony repertuar.php i film.php</h3>
+<ul><li>Obie: HTML5, język polski, kodowanie UTF-8, tytuł „Kino Kadr”, styl w pliku <code>styl.css</code>.</li>
+<li><b>Nagłówek</b> obu stron (<code>header</code>): obraz <code>baner.jpg</code> z tekstem alternatywnym „Sala kinowa” i nagłówek pierwszego stopnia „Kino Kadr”, który jest odnośnikiem do <code>repertuar.php</code>.</li>
+<li><b>repertuar.php</b>, w bloku <code>main</code>: sekcja <code>section</code> o id <code>filmy</code> z nagłówkiem drugiego stopnia „Filmy” i blokiem o id <code>lista</code> (skrypt 1) oraz panel <code>aside</code> o id <code>dzis</code> z nagłówkiem drugiego stopnia „Piątek, 15 maja” i listą numerowaną (skrypt 2).</li>
+<li><b>film.php</b>, w bloku <code>main</code>: sekcja <code>section</code> o id <code>szczegoly</code> z wynikiem skryptów 3 i 4.</li>
+<li><b>Stopka</b> obu stron: akapit „Stronę wykonał: ” i Twój numer.</li></ul>
+<h3>Styl styl.css</h3>
+<ul><li>Cała strona: krój Tahoma.</li><li>Nagłówek i stopka: tło MidnightBlue, biały tekst, wyrównanie do środka. Odnośnik w nagłówku pierwszego stopnia: biały, bez podkreślenia.</li>
+<li>Filmy: szerokość 75%, panel: 25%, obok siebie; na ekranach do 900 px jeden pod drugim. Tło panelu Lavender.</li>
+<li>Blok <code>lista</code>: filmy w trzech równych kolumnach.</li>
+<li>Klasa <code>film</code>: tło GhostWhite, zaokrąglenie rogów 8 px, tekst wyśrodkowany; po najechaniu tło Gold.</li>
+<li>Tabela: obramowania scalone, 1 px ciągłe, marginesy wewnętrzne komórek 8 px.</li></ul>
+<h3>Skrypty PHP</h3>
+<ul><li>Połącz się z bazą <code>kino</code>, a na końcu każdej strony zamknij połączenie.</li>
+<li><b>Skrypt 1:</b> każdy film jako blok <code>article</code> klasy <code>film</code>, alfabetycznie według tytułu: plakat z tytułem w tekście alternatywnym, będący odnośnikiem do <code>film.php?id=NUMER</code>, tytuł w nagłówku trzeciego stopnia i akapit „gatunek, czas min”, na przykład „komedia, 95 min”.</li>
+<li><b>Skrypt 2:</b> seanse z 15 maja 2026 jako elementy listy „godzina tytuł (sala nazwa)”, od najwcześniejszego.</li>
+<li><b>Skrypt 3:</b> na podstawie parametru <code>id</code> z adresu: tytuł w nagłówku drugiego stopnia, plakat, opis i akapit „Od lat: N”. Gdy parametru nie ma albo nie ma takiego filmu, tylko akapit „Nie ma takiego filmu”. Zabezpiecz parametr przed SQL injection.</li>
+<li><b>Skrypt 4:</b> tabela seansów tego filmu z nagłówkami „Data”, „Godzina”, „Sala”, „Cena”, od najwcześniejszego; cena z dopiskiem „zł”.</li></ul>`,
+  kwerendy: [
+    { id: 'p5k1', wzor: 'SELECT tytul, czas FROM filmy WHERE czas > 120 ORDER BY czas DESC', zle: 'SELECT tytul, czas FROM filmy WHERE czas > 120 ORDER BY czas', kolejnosc: true },
+    { id: 'p5k2', wzor: "SELECT f.tytul, s.nazwa, e.godzina FROM seanse e JOIN filmy f ON e.film_id = f.id JOIN sale s ON e.sala_id = s.id WHERE e.data_seansu = '2026-05-15'", zle: 'SELECT f.tytul, s.nazwa, e.godzina FROM seanse e JOIN filmy f ON e.film_id = f.id JOIN sale s ON e.sala_id = s.id' },
+    { id: 'p5k3', wzor: 'SELECT s.nazwa, COUNT(*) FROM seanse e JOIN sale s ON e.sala_id = s.id GROUP BY s.nazwa HAVING COUNT(*) > 2', zle: 'SELECT s.nazwa, COUNT(*) FROM seanse e JOIN sale s ON e.sala_id = s.id GROUP BY s.nazwa' },
+    { id: 'p5k4', wzor: "DELETE FROM seanse WHERE data_seansu < '2026-05-15'", zle: "DELETE FROM seanse WHERE data_seansu <= '2026-05-15'", sprawdz: 'SELECT * FROM seanse' } ],
+  // k.get: film.php z id=1, z numerem, którego nie ma, i bez parametru. Seanse sprzed 15 maja mogą już być usunięte zapytaniem 4.
+  kryteria: [
+    ['Baza', 'Import udokumentowany w import.png', k => 'import.png' in k.pliki],
+    ['Baza', 'Zapytanie 1: dłuższe niż 120 minut, od najdłuższego', k => k.kw[0]], ['Baza', 'Zapytanie 2: relacja trzech tabel', k => k.kw[1]],
+    ['Baza', 'Zapytanie 3: sale z więcej niż 2 seansami', k => k.kw[2]], ['Baza', 'Zapytanie 4: usunięcie starych seansów', k => k.kw[3]],
+    ['Baza', 'Zrzuty kw1.png–kw4.png', k => [1, 2, 3, 4].every(n => `kw${n}.png` in k.pliki)],
+    ['Zawartość', 'baner.jpg: 600 × 200 px, format JPEG', k => { const g = k.pliki['baner.jpg']; return g && g[0] === 600 && g[1] === 200 && g.mime === 'image/jpeg'; }],
+    ['Zawartość', 'Obie strony: HTML5, język polski, kodowanie, tytuł', k => [[k.doc, k.php], [k.get[0], k.pliki['film.php']]].every(([d, kod]) => d.doctype?.name === 'html' && d.documentElement.lang === 'pl' && /charset/i.test(kod) && d.title.trim() === 'Kino Kadr')],
+    ['Zawartość', 'Obie strony: baner z tekstem alternatywnym i h1 z odnośnikiem', k => [k.doc, k.get[0]].every(d => d.querySelector('header img[src="baner.jpg"]')?.alt === 'Sala kinowa' && d.querySelector('header h1')?.textContent.trim() === 'Kino Kadr' && d.querySelector('header h1 a, header a:has(h1)')?.getAttribute('href') === 'repertuar.php')],
+    ['Zawartość', 'main, section#filmy, aside#dzis i ich nagłówki h2', k => /Filmy/.test(k.doc.querySelector('main section#filmy h2')?.textContent) && /Piątek, 15 maja/.test(k.doc.querySelector('main aside#dzis h2')?.textContent)],
+    ['Zawartość', 'film.php: section#szczegoly w bloku main', k => k.get[0].querySelector('main section#szczegoly')],
+    ['Zawartość', 'Obie strony: stopka z podpisem', k => [k.doc, k.get[0]].every(d => /Stronę wykonał/.test(d.querySelector('footer')?.textContent))],
+    ['Działanie', 'Obie strony: dołączony styl.css, bez stylów w HTML', k => bezStylowWHtml(k) && bezStylowWHtml({ doc: k.get[0], php: k.pliki['film.php'] })],
+    ['Działanie', 'Szeroki ekran: filmy i panel obok siebie', k => Math.abs(k.szeroko.top[0] - k.szeroko.top[1]) < 3 && k.szeroko.left[0] < k.szeroko.left[1]],
+    ['Działanie', 'Do 900 px: jeden pod drugim', k => k.wasko.top[0] < k.wasko.top[1] && /@media/.test(k.css)],
+    ['Działanie', 'Wszystkie plakaty się wyświetlają', k => { const p = [...k.doc.querySelectorAll('.film img')]; return p.length === 6 && p.every(x => x.naturalWidth > 0); }],
+    ['Styl', 'Krój Tahoma', k => /tahoma/i.test(k.styl('body').fontFamily)],
+    ['Styl', 'Nagłówek i stopka: MidnightBlue, biały tekst, do środka', k => ['header', 'footer'].every(s => k.styl(s).backgroundColor === 'rgb(25, 25, 112)' && k.styl(s).color === 'rgb(255, 255, 255)' && k.styl(s).textAlign === 'center')],
+    ['Styl', 'Odnośnik w h1: biały, bez podkreślenia', k => { const s = k.styl('header h1 a, header a:has(h1)'); return s.color === 'rgb(255, 255, 255)' && s.textDecorationLine === 'none'; }],
+    ['Styl', 'Szerokości 75% i 25%, tło panelu Lavender', k => { const [a, b] = k.szeroko.width; return Math.abs(a / (a + b) - .75) < .02 && k.styl('#dzis').backgroundColor === 'rgb(230, 230, 250)'; }],
+    ['Styl', 'Filmy w trzech równych kolumnach', k => { const b = [...k.doc.querySelectorAll('#lista .film')].map(x => x.getBoundingClientRect()); return new Set(b.map(x => Math.round(x.left))).size === 3 && Math.max(...b.map(x => x.width)) - Math.min(...b.map(x => x.width)) < 3; }],
+    ['Styl', 'Klasa film: tło, zaokrąglenie, wyśrodkowanie', k => { const s = k.styl('.film'); return s.backgroundColor === 'rgb(248, 248, 255)' && s.borderTopLeftRadius === '8px' && s.textAlign === 'center'; }],
+    ['Styl', 'Klasa film: tło Gold po najechaniu', k => /\.film\s*:hover[^}]*background(-color)?\s*:\s*(gold\b|#ffd700)/i.test(k.css)],
+    ['Styl', 'Tabela: obramowania scalone 1 px, padding 8 px', k => /border-collapse\s*:\s*collapse/i.test(k.css) && /\b(td|th)\b[^{}]*\{[^}]*padding\s*:\s*8px/i.test(k.css) && /\b(td|th)\b[^{}]*\{[^}]*border[^:]*:[^;}]*1px[^;}]*solid|\b(td|th)\b[^{}]*\{[^}]*border[^:]*:[^;}]*solid[^;}]*1px/i.test(k.css)],
+    ['Skrypt', 'Połączenie z bazą kino i zamknięcie na obu stronach', k => [k.php, k.pliki['film.php']].every(kod => /(mysqli|PDO)/.test(kod) && /kino/.test(kod) && /mysqli_close\s*\(|->close\s*\(\s*\)|=\s*null\s*;/.test(kod)) && k.doc.querySelector('.film')],
+    ['Skrypt', 'Skrypt 1: sześć filmów alfabetycznie, tytuł i „gatunek, czas min”', k => { const f = [...k.doc.querySelectorAll('#lista article.film')]; return f.map(x => x.querySelector('h3')?.textContent.trim()).join() === 'Cień latarni,Kosmiczna kuchnia,Mapa wiatru,Nocny kurs,Ostatni przystanek,Robot Franek' && f[1].querySelector('p')?.textContent.trim() === 'komedia, 95 min'; }],
+    ['Skrypt', 'Skrypt 1: plakat jest odnośnikiem do film.php?id=…', k => { const f = [...k.doc.querySelectorAll('#lista article.film')]; return f.length === 6 && f.every(x => x.querySelector('a img')?.alt === x.querySelector('h3')?.textContent.trim() && /^film\.php\?id=\d+$/.test(x.querySelector('a').getAttribute('href'))) && f[1].querySelector('a').getAttribute('href') === 'film.php?id=2'; }],
+    ['Skrypt', 'Skrypt 2: cztery seanse od najwcześniejszego', k => [...k.doc.querySelectorAll('#dzis ol li')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).join('|') === '10:00 Robot Franek (sala Duża)|17:30 Kosmiczna kuchnia (sala Mała)|19:00 Cień latarni (sala Studyjna)|20:15 Ostatni przystanek (sala Duża)'],
+    ['Skrypt', 'Skrypt 3: tytuł, plakat, opis i „Od lat”', k => { const s = k.get[0].getElementById('szczegoly'); return s.querySelector('h2').textContent.trim() === 'Ostatni przystanek' && s.querySelector('img').getAttribute('src') === 'film1.jpg' && /ostatnią trasę/.test(s.textContent) && /Od lat:\s*12/.test(s.textContent); }],
+    ['Skrypt', 'Skrypt 3: „Nie ma takiego filmu” dla złego id i bez id', k => [k.get[1], k.get[2]].every(d => /^Nie ma takiego filmu$/.test(d.getElementById('szczegoly')?.textContent.trim()))],
+    ['Skrypt', 'Skrypt 3: parametr zabezpieczony przed SQL injection', k => { const kod = k.pliki['film.php']; return /\$_(GET|REQUEST)/.test(kod) && /\(int\)|intval\s*\(|real_escape_string|prepare\s*\(|FILTER_VALIDATE_INT/i.test(kod); }],
+    ['Skrypt', 'Skrypt 4: tabela seansów filmu, cena w zł', k => { const s = k.get[0], w = wiersze(s, '#szczegoly').map(r => [...r.querySelectorAll('td')].map(x => x.textContent.trim()).join('|')); return [...s.querySelectorAll('#szczegoly th')].map(x => x.textContent.trim()).join() === 'Data,Godzina,Sala,Cena' && w.slice(-2).join() === '2026-05-15|20:15|Duża|28 zł,2026-05-16|18:00|Mała|28 zł' && (w.length === 2 || w.length === 3 && w[0].startsWith('2026-05-13')); }],
+    ['Ręcznie', 'Zrzuty pokazują cały ekran z paskiem zadań', null],
+    ['Ręcznie', 'Nazwy zmiennych są po polsku lub angielsku i mówią, co zawierają', null]
+  ]
 }];

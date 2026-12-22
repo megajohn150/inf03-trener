@@ -1,0 +1,4 @@
+SELECT tytul, czas FROM filmy WHERE czas > 120 ORDER BY czas DESC;
+SELECT filmy.tytul, sale.nazwa, seanse.godzina FROM seanse JOIN filmy ON seanse.film_id = filmy.id JOIN sale ON seanse.sala_id = sale.id WHERE seanse.data_seansu = '2026-05-15';
+SELECT sale.nazwa, COUNT(*) FROM seanse JOIN sale ON seanse.sala_id = sale.id GROUP BY sale.nazwa HAVING COUNT(*) > 2;
+DELETE FROM seanse WHERE data_seansu < '2026-05-15';
