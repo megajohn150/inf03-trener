@@ -7,6 +7,8 @@ const procent = (a, b) => b ? Math.round(100 * a / b) : 0;
 const data = ms => new Date(ms).toLocaleDateString('pl-PL');
 // Serwer na laptopie (nie 127.0.0.1): bez arkuszy próbnych i grafiki, bo te potrzebują plików w praca/ na Macu.
 const ZDALNIE = !['127.0.0.1', 'localhost'].includes(location.hostname);
+// To, co sprawdza pliki z praca/, działa tylko na Macu. Na laptopie zostaje widoczne z tą informacją.
+const NA_MACU = `<p class="prose"><strong>Tylko na Macu.</strong> Tu tego nie uruchomisz, bo sprawdzane są pliki zapisane na Macu. Kliknij tam dwukrotnie <code>start.command</code> w folderze <code>Coding/projects/web/inf03-trainer</code>, strona otworzy się sama.</p>`;
 const BLAD_POL = ZDALNIE ? 'Brak połączenia z laptopem. Sprawdź, czy jest włączony.' : 'Brak połączenia z aplikacją. Uruchom start.command.';
 const icon = id => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const TONE = { sql: 'var(--t-blue)', php: 'var(--t-pink)', html: 'var(--t-yellow)', css: 'var(--t-sage)', js: 'var(--t-kraft)' };
@@ -466,13 +468,14 @@ function arkusze() {
   const wynik = id => P.ark[id]?.max ? procent(P.ark[id].pkt, P.ark[id].max) + '%' : '';
   app.innerHTML = `
   <div class="pagehead"><h1 class="title" tabindex="-1">Arkusze praktyczne</h1></div>
-  <p class="lead" style="margin-bottom:40px">${ZDALNIE ? 'Prawdziwe sesje jako próba generalna. Arkusze próbne z automatyczną oceną są na Macu, w start.command.' : 'Najpierw arkusze próbne z automatyczną oceną, potem prawdziwe sesje jako próba generalna.'} Próg: 75%, Twój cel: 85%.</p>
-  ${ZDALNIE ? '' : `<h2 class="h2 section-h">Próbne, oceniane automatycznie</h2>
+  <p class="lead" style="margin-bottom:40px">Najpierw arkusze próbne z automatyczną oceną, potem prawdziwe sesje jako próba generalna. Próg: 75%, Twój cel: 85%.</p>
+  <h2 class="h2 section-h">Próbne, oceniane automatycznie</h2>
+  ${ZDALNIE ? NA_MACU : ''}
   <div class="mocks">
-    ${ARKUSZE.map((a, i) => `<a class="sheet taped mock ${i % 2 ? 'taped--r' : ''}" href="#/arkusz/${a.id}" style="--tape:var(${i % 2 ? '--t-sage' : '--t-blue'})">
+    ${ARKUSZE.map((a, i) => `<${ZDALNIE ? 'div' : `a href="#/arkusz/${a.id}"`} class="sheet taped mock ${i % 2 ? 'taped--r' : ''}" style="--tape:var(${i % 2 ? '--t-sage' : '--t-blue'})">
       <h3 class="h2">${esc(a.tytul)}</h3><p class="muted">${esc(a.rodzaj)} · ${a.minuty} min</p>
-      ${wynik(a.id) ? `<p class="mock__res">${wynik(a.id)}</p>` : ''}</a>`).join('')}
-  </div>`}
+      ${wynik(a.id) ? `<p class="mock__res">${wynik(a.id)}</p>` : ''}</${ZDALNIE ? 'div' : 'a'}>`).join('')}
+  </div>
   <h2 class="h2 section-h">Prawdziwe sesje CKE</h2>
   <div class="sheet notebook sessions">
     ${SESJE.map((s, i) => `<a class="nrow" href="#/sesja/${s.id}"><span class="nrow__num">${i + 1}</span><span class="nrow__name">${esc(s.nazwa)}<small>${s.zalaczniki ? 'arkusz, zasady oceniania, załączniki' : 'arkusz, zasady oceniania'}</small></span><span class="nrow__val">${wynik('s-' + s.id)}</span></a>`).join('')}
