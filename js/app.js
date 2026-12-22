@@ -610,7 +610,7 @@ function sesja(id) {
         <ol class="steps">
           <li><span>${s.zalaczniki ? `Otwórz <a href="${plik('.pdf')}" target="_blank" rel="noopener">arkusz</a> i pobierz <a href="${plik('-zalaczniki.zip')}">załączniki</a>.` : `Otwórz <a href="${plik('.pdf')}" target="_blank" rel="noopener">arkusz</a> (załączników brak na stronie: utwórz bazę i obrazy według treści).`}</span></li>
           <li><span>Pracuj jak na egzaminie: bez podpowiedzi, z dokumentacją offline.</span></li>
-          <li><span>Po czasie otwórz <a href="${plik('-zasady-oceniania.pdf')}" target="_blank" rel="noopener">zasady oceniania</a> i uczciwie policz spełnione kryteria.</span></li>
+          <li><span>Po czasie ${ZDALNIE ? '' : 'sprawdź pracę z AI albo '}otwórz <a href="${plik('-zasady-oceniania.pdf')}" target="_blank" rel="noopener">zasady oceniania</a> i uczciwie policz spełnione kryteria.</span></li>
         </ol>
         <p class="muted" style="margin:0">Pliki pochodzą z arkusze.pl, nie bezpośrednio z CKE.</p>
       </div>
@@ -624,10 +624,17 @@ function sesja(id) {
         </fieldset>
         <p class="formmsg" id="ocena" role="status" aria-live="polite">${a.max ? `${procent(a.pkt, a.max)}% (${data(a.czas)})` : ''}</p>
       </form>
+      <section class="grade sheet sheet--grid" aria-labelledby="aiH">
+        <h2 class="h2" id="aiH">Ocena z AI</h2>
+        ${ZDALNIE ? NA_MACU('Pracę ocenisz') : `<p class="prose">Zapisz pliki w <code>praca/${klucz}</code>, bez podfolderów: strony, <code>styl.css</code>, <code>kwerendy.txt</code>, zrzuty i grafikę. AI porówna je z zasadami oceniania tej sesji. Pliki trafiają do OpenRoutera (numer z 11 cyfr jest zasłaniany), a jedna ocena kosztuje około centa.</p>
+        <button class="btn btn--primary" data-act="ocen-ai" data-id="${id}">Sprawdź z AI</button>
+        <div class="gradeout" id="aiWynik" role="status" aria-live="polite"></div>`}
+      </section>
     </div>
     ${zegarHtml(klucz, 150)}
   </div>`;
   uruchomZegar();
+  if (!ZDALNIE) fetch('api.php?co=egzaminator&sesja=' + id).then(r => r.json()).then(o => { if (o?.kryteria && document.getElementById('aiWynik')) pokazOceneAi(id, o); }).catch(() => {});
   document.getElementById('pkt').onsubmit = e => {
     e.preventDefault();
     const f = e.target, msg = document.getElementById('ocena');
@@ -640,6 +647,71 @@ function sesja(id) {
     msg.classList.add(p >= 75 ? 'is-ok' : 'is-bad');
     msg.textContent = `${p}%: ${p >= 75 ? 'zdane' : 'poniżej progu 75%'}`;
   };
+}
+
+// ---- ocena prawdziwej sesji z AI: egzaminator.php daje werdykt, treść kryterium z klucza i wiersze z Twoich plików ----
+async function ocenAi(b) {
+  const id = b.dataset.id, gdzie = document.getElementById('aiWynik');
+  b.disabled = true;
+  gdzie.innerHTML = '<p class="label" style="margin-top:20px">Sprawdzam, zwykle pół minuty do dwóch…</p>';
+  try {
+    const pliki = await (await fetch('api.php?co=egzaminator-pliki&sesja=' + id)).json();
+    if (pliki.blad) throw new Error(pliki.blad);
+    // Strony otwarte jak w przeglądarce: AI widzi też błędy PHP i to, co naprawdę zwróciła baza.
+    const strony = Object.fromEntries(await Promise.all(pliki.filter(p => /\.(php|html?)$/i.test(p)).map(async p => {
+      const r = await fetch(`praca/s-${id}/${encodeURIComponent(p)}`);
+      return [p, r.status === 500 ? 'Fatal error: strona zatrzymuje się na błędzie PHP (np. brak bazy albo literówka). Dokładną treść widać w oknie start.command.' : await r.text()];
+    })));
+    const o = await (await fetch('api.php?co=egzaminator&sesja=' + id, { method: 'POST', headers: { 'X-INF03': '1' }, body: JSON.stringify({ strony }) })).json();
+    if (o.blad) throw new Error(o.blad);
+    P.ark['s-' + id] = { ...P.ark['s-' + id], reczneAi: {} }; zapisz();
+    if (gdzie.isConnected) pokazOceneAi(id, o);
+  } catch (e) {
+    gdzie.innerHTML = `<p class="task__result is-bad">${icon('cross')}<span>${esc(bladTekst(e))}</span></p>`;
+  }
+  b.disabled = false;
+}
+function pokazOceneAi(id, o) {
+  const gdzie = document.getElementById('aiWynik'), klucz = 's-' + id, form = document.getElementById('pkt');
+  const opis = { tak: 'spełnione', nie: 'niespełnione', sprawdz: 'sprawdź sam' };
+  const reczne = () => P.ark[klucz]?.reczneAi || {};
+  const zalicz = k => reczne()[k.nr] ?? k.ocena === 'tak';
+  const cytat = c => {
+    const adres = `praca/${klucz}/${encodeURIComponent(c.plik)}`;
+    if (c.obraz) return `<figure class="cyt"><figcaption><a href="${adres}" target="_blank" rel="noopener">${esc(c.plik)}</a></figcaption><a href="${adres}" target="_blank" rel="noopener"><img src="${adres}" alt="Twój plik ${esc(c.plik)}" loading="lazy"></a></figure>`;
+    const w = c.kod.map((x, i) => { const n = c.pierwszy + i; return `<span class="${n >= c.od && n <= c.do ? 'is-hit' : ''}"><i>${n}</i>${esc(x) || ' '}</span>`; }).join('');
+    return `<figure class="cyt"><figcaption><a href="vscode://file${encodeURI(o.folder + '/' + c.plik)}:${c.od}" title="Otwórz w VS Code">${esc(c.plik)}, wiersz ${c.od}</a></figcaption><pre>${w}</pre></figure>`;
+  };
+  let dzial = '';
+  gdzie.innerHTML = `
+    <p class="sum" aria-live="polite"></p>
+    <p class="muted">Ocena z ${esc(new Date(o.czas).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' }))}. AI może się pomylić: rozwiń punkt, porównaj klucz ze swoim kodem i w razie czego zmień zaznaczenie.</p>
+    <p>Twoje strony: ${o.strony.map(p => `<a href="praca/${klucz}/${encodeURIComponent(p)}" target="_blank" rel="noopener">${esc(p)}</a>`).join(', ')} · <a href="dane/cke/${id}.pdf" target="_blank" rel="noopener">arkusz z ilustracjami</a></p>
+    ${Object.entries(o.bledy).map(([p, b]) => `<p class="task__result is-bad">${icon('cross')}<span>${esc(p)} nie działa: ${esc(b)}</span></p>`).join('')}
+    ${o.kryteria.map(k => {
+      const [tytul, ...uwaga] = k.uwaga.split('\n'), nowy = tytul !== dzial; dzial = tytul;
+      return `${nowy ? `<h3 class="h3 ai__dzial">${esc(tytul)}</h3>${uwaga.length ? `<details class="ai__uwaga"><summary>Uwagi z klucza do tego działu</summary><p>${esc(uwaga.join(' '))}</p></details>` : ''}` : ''}
+      <article class="ai ai--${k.ocena}">
+        <label class="ai__zalicz"><input type="checkbox" data-nr="${k.nr}"><span class="sr">Zaliczam ${k.nr}</span></label>
+        <details ${k.ocena === 'tak' ? '' : 'open'}>
+          <summary><strong>${k.nr}</strong> <span class="ai__werdykt">${opis[k.ocena]}</span> ${esc(k.dlaczego)}</summary>
+          <div class="ai__dowod">
+            <div><h4>Klucz CKE</h4><blockquote>${esc(k.tekst)}</blockquote><a href="dane/cke/${id}-zasady-oceniania.pdf#page=${k.strona}" target="_blank" rel="noopener">Otwórz klucz, strona ${k.strona}</a></div>
+            <div><h4>Twoja praca</h4>${k.cytaty.map(cytat).join('') || '<p class="muted">Brak miejsca do pokazania: tego nie ma w Twoich plikach.</p>'}</div>
+          </div>
+        </details>
+      </article>`;
+    }).join('')}`;
+  const licz = () => {
+    const pkt = o.kryteria.filter(zalicz).length, max = o.kryteria.length, sam = o.kryteria.filter(k => k.ocena === 'sprawdz' && !(k.nr in reczne())).length;
+    gdzie.querySelector('.sum').innerHTML = `<strong>${pkt} z ${max} (${procent(pkt, max)}%)</strong>, próg 75%, Twój cel 85%${sam ? `. Do sprawdzenia przez Ciebie: ${sam}` : ''}`;
+    form.pkt.value = pkt; form.max.value = max;
+  };
+  gdzie.querySelectorAll('[data-nr]').forEach(x => {
+    x.checked = zalicz(o.kryteria.find(k => k.nr === x.dataset.nr));
+    x.onchange = () => { P.ark[klucz] = { ...P.ark[klucz], reczneAi: { ...reczne(), [x.dataset.nr]: x.checked } }; zapisz(); licz(); };
+  });
+  licz();
 }
 
 // ---- poradniki ----
@@ -722,6 +794,7 @@ app.addEventListener('click', e => {
   else if (akcja === 'seria') { abcd(SER.dzial); fokus(); }
   else if (akcja === 'egzamin-start') egzaminStart();
   else if (akcja === 'ocen') ocenArkusz(ARKUSZE.find(x => x.id === b.dataset.id), app.querySelector('.gradeout'));
+  else if (akcja === 'ocen-ai') ocenAi(b);
   else if (akcja === 'zegar-start' || akcja === 'zegar-od-nowa') zegarStart(b.closest('[data-timer]'), akcja === 'zegar-od-nowa');
 });
 app.addEventListener('change', e => {

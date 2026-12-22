@@ -50,6 +50,16 @@ switch ($_GET['co'] ?? '') {
         if (trim($dane['kod']) === '') $wyslij(['ok' => false, 'powod' => 'Wpisz kod.']);
         try { $wyslij(ocenPhp($dane)); }
         catch (mysqli_sql_exception $e) { $wyslij(['blad' => $bladBazy($e)], 503); }
+    case 'egzaminator':       // GET: ostatnia ocena sesji albo null, POST: nowa ocena (płatna, więc tylko na Macu)
+    case 'egzaminator-pliki': // nazwy plików z praca/s-<sesja>
+        $sesja = $_GET['sesja'] ?? '';
+        if (getenv('INF03_HOSTY')) $wyslij(['blad' => 'Ocena działa tylko na MacBooku.'], 404);
+        if (!is_string($sesja) || !preg_match('/^20\d\d-(styczen|czerwiec)$/', $sesja)) $wyslij(['blad' => 'Nieprawidłowa sesja'], 400);
+        if ($_GET['co'] === 'egzaminator-pliki') $wyslij(array_values(array_filter(@scandir(__DIR__ . "/praca/s-$sesja") ?: [], fn($p) => $p[0] !== '.')));
+        if (!$post) { is_file($p = __DIR__ . "/dane/cke/$sesja-ocena.json") ? readfile($p) : print 'null'; exit; }
+        require __DIR__ . '/egzaminator.php';
+        try { $wyslij(egzaminator($sesja, is_array($dane['strony'] ?? null) ? $dane['strony'] : [])); }
+        catch (RuntimeException $e) { $wyslij(['blad' => $e->getMessage()], 502); }
     case 'praca':
         $kat = __DIR__ . '/praca/' . $nazwa($_GET['arkusz'] ?? '');
         $pliki = [];

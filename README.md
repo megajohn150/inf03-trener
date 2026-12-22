@@ -42,7 +42,7 @@ wykonują, a wynik jest porównywany z wynikiem wzorcowego rozwiązania.
 | **Praktyka** | 151 zadań w 30 tematach, każdy temat z krótką lekcją: SQL 51 (z użytkownikami i uprawnieniami), PHP 35, HTML 20, CSS 20, JavaScript 25 |
 | **Teoria** | 603 pytania ABCD z 7 działów, losowane serie po 10 (najpierw te, w których się mylisz) |
 | **Egzamin ABCD** | 40 pytań w 60 minut, jak na prawdziwym egzaminie |
-| **Arkusze** | 4 arkusze próbne oceniane automatycznie (PHP: „Wypożyczalnia rowerów”, „Biblioteka szkolna”; JS: „Catering Smakosz”, „Schronisko Łapa”) oraz 11 prawdziwych sesji CKE z zegarem 150 minut i ręcznym wpisem punktów |
+| **Arkusze** | 4 arkusze próbne oceniane automatycznie (PHP: „Wypożyczalnia rowerów”, „Biblioteka szkolna”; JS: „Catering Smakosz”, „Schronisko Łapa”) oraz 11 prawdziwych sesji CKE z zegarem 150 minut, oceną z AI i ręcznym wpisem punktów |
 | **Poradniki** | egzamin krok po kroku, GIMP z 5 ćwiczeniami sprawdzanymi automatycznie, phpMyAdmin i zrzuty ekranu, ściąga ze wzorcami HTML, PHP, JS, CSS i kwerend, teoria w pigułce (tabele do części pisemnej) |
 | **Powtórka** | wraca do zrobionych zadań, zaczynając od tych, które nie wyszły |
 
@@ -141,41 +141,15 @@ Hasło użytkownika ćwiczeń w `sql/instalacja.sql` jest celowo proste: konto d
 - Prawdziwe sesje to linki do arkusze.pl. Bez internetu nie działają, a plików nie ma w repo.
 - Wygląd strony (kolory, „czy ładnie wygląda”) nie jest oceniany automatycznie.
 
-## Pomysły na przyszłość
+## Ocena prawdziwych sesji z AI
 
-<details>
-<summary><b>Lokalne AI sprawdzające prawdziwe arkusze</b></summary>
+Działa tylko na Macu. Zapisz pracę w `praca/s-<sesja>/` (na przykład `praca/s-2026-czerwiec/`, bez podfolderów), otwórz sesję i kliknij **„Sprawdź z AI”**.
 
-<br>
-
-Arkusze próbne sprawdzają się same, ale **prawdziwe sesje CKE trzeba oceniać ręcznie** według zasad oceniania. To długie, nudne i łatwo przy tym ocenić się zbyt łagodnie. Pomysł: lokalny model AI ocenia rozwiązanie kryterium po kryterium.
-
-**Jak mogłoby to działać**
-
-1. Pobrać lokalnie arkusze i zasady oceniania sesji, na przykład do `arkusze/<sesja>/`: `arkusz.pdf`, `zasady.pdf` i pliki startowe.
-2. Przepisać zasady oceniania na listę kryteriów w `dane/arkusze.js`, z punktacją i opisem każdego kryterium. Z tej listy korzystałyby zarówno AI, jak i ręczny formularz.
-3. Rozwiązanie zapisać w `praca/<sesja>/` (pliki `.php`/`.html`, `.css`, `kwerendy.txt`, zrzuty ekranu).
-4. Na stronie sesji przycisk **„Oceń przez AI”** wywołuje w `api.php` nową akcję, na przykład `co=ocenAi`. Ta akcja:
-   - zbiera pliki z `praca/<sesja>/` i listę kryteriów,
-   - wysyła je do lokalnego modelu przez [Ollama](https://ollama.com) (`http://127.0.0.1:11434/api/chat`, odpowiedź w formacie JSON),
-   - dla każdego kryterium dostaje werdykt: spełnione / niespełnione / niepewne, z krótkim uzasadnieniem i wskazaniem linii kodu.
-5. Wynik wypełnia istniejący formularz punktów. Kryteria oznaczone jako „niepewne” zostają do ręcznego zaznaczenia, a końcowa decyzja zawsze należy do Ciebie.
-
-**Co sprawdzać czym**
-
-- **Kwerendy SQL** nie potrzebują AI. Wystarczy uruchomić je na bazie z arkusza i porównać z wynikiem kwerend z klucza, tak jak w arkuszach próbnych.
-- **Struktura HTML i CSS** to w dużej części sprawdzarka bez AI (selektory, wyliczone style, jak w `ocenArkusz`). AI tylko dla kryteriów opisowych.
-- **Skrypt PHP/JS**: model kodu ocenia, czy skrypt robi to, czego wymaga kryterium. Dla PHP można dodatkowo uruchomić skrypt w istniejącej sprawdzarce i dać modelowi wynik.
-- **Zrzuty ekranu i grafika** (wymiary, przezroczystość, wygląd): `getimagesize` sprawdza wymiary, a model z obsługą obrazów może ocenić zrzuty.
-
-**Na co uważać**
-
-- Mały lokalny model się myli, dlatego wynik ma być podpowiedzią z uzasadnieniem, a nie ostateczną oceną. Warto porównać kilka ocen AI z własną ręczną, zanim się mu zaufa.
-- Model wybrać pod RAM Maca: model kodu około 7–14B parametrów plus osobny mały model z obsługą obrazów do zrzutów. Przed instalacją sprawdzić, co jest aktualnie dostępne w Ollama.
-- Pobranie arkuszy i zasad z arkusze.pl oraz modelu to jedyne kroki wymagające internetu. Potem całość ma działać offline, jak reszta aplikacji.
-- Wywołanie modelu musi zostać za tymi samymi zabezpieczeniami co reszta `api.php` (Host, `X-INF03`), a Ollama tylko na `127.0.0.1`.
-
-</details>
+- Aplikacja pobiera zasady oceniania z arkusze.pl do `dane/cke/` (poza repo) i odczytuje z nich kryteria.
+- Każde kryterium dostaje werdykt: spełnione, niespełnione albo „sprawdź sam”. Obok jest treść z klucza z linkiem do strony PDF-a i fragment Twojego kodu z linkiem do wiersza w VS Code. Werdykt możesz zmienić, punkty przeliczą się same.
+- „Spełnione” bez cytatu, który naprawdę jest w pliku, zmienia się w „sprawdź sam”. Układ bloków na ekranie zawsze sprawdzasz okiem.
+- Strony PHP są otwierane w trakcie oceny, więc zaimportuj wcześniej bazę z arkusza.
+- Potrzebny jest klucz [OpenRouter](https://openrouter.ai) w pęku kluczy: `security add-generic-password -s openrouter -a "$USER" -w`. Jedna ocena kosztuje około centa. Twoje pliki trafiają do OpenRoutera, a numery z 11 cyfr są zasłaniane.
 
 ## Licencja
 
