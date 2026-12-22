@@ -549,7 +549,7 @@ a.nrow:hover .nrow__name { text-decoration: underline; text-decoration-color: va
 /* ---------- sheets & sessions ---------- */
 .mocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin-bottom: 52px; }
 .mock { display: block; text-decoration: none; color: var(--ink); transition: transform .35s var(--ease); }
-.mock:hover { transform: translateY(-3px) rotate(-.3deg); }
+a.mock:hover { transform: translateY(-3px) rotate(-.3deg); }
 .mock .h2 { margin-bottom: .3em; }
 .mock__res { margin: 18px 0 0; font: 700 2rem/1 var(--f-hand); color: var(--pen-green); }
 .section-h { margin: 0 0 18px; }
