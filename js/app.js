@@ -7,8 +7,8 @@ const procent = (a, b) => b ? Math.round(100 * a / b) : 0;
 const data = ms => new Date(ms).toLocaleDateString('pl-PL');
 // Serwer na laptopie (nie 127.0.0.1): bez arkuszy próbnych i grafiki, bo te potrzebują plików w praca/ na Macu.
 const ZDALNIE = !['127.0.0.1', 'localhost'].includes(location.hostname);
-// To, co sprawdza pliki z praca/, działa tylko na Macu. Na laptopie zostaje widoczne z tą informacją.
-const NA_MACU = `<p class="prose"><strong>Tylko na Macu.</strong> Tu tego nie uruchomisz, bo sprawdzane są pliki zapisane na Macu. Kliknij tam dwukrotnie <code>start.command</code> w folderze <code>Coding/projects/web/inf03-trainer</code>, strona otworzy się sama.</p>`;
+// Pliki z praca/ sprawdza tylko Mac. Na laptopie treść jest ta sama, a zamiast przycisku stoi ta informacja.
+const NA_MACU = co => `<p class="prose"><strong>${co} na MacBooku.</strong> Kliknij tam dwukrotnie <code>start.command</code> w folderze <code>Coding/projects/web/inf03-trainer</code>, strona otworzy się sama.</p>`;
 const BLAD_POL = ZDALNIE ? 'Brak połączenia z laptopem. Sprawdź, czy jest włączony.' : 'Brak połączenia z aplikacją. Uruchom start.command.';
 const icon = id => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const TONE = { sql: 'var(--t-blue)', php: 'var(--t-pink)', html: 'var(--t-yellow)', css: 'var(--t-sage)', js: 'var(--t-kraft)' };
@@ -470,11 +470,10 @@ function arkusze() {
   <div class="pagehead"><h1 class="title" tabindex="-1">Arkusze praktyczne</h1></div>
   <p class="lead" style="margin-bottom:40px">Najpierw arkusze próbne z automatyczną oceną, potem prawdziwe sesje jako próba generalna. Próg: 75%, Twój cel: 85%.</p>
   <h2 class="h2 section-h">Próbne, oceniane automatycznie</h2>
-  ${ZDALNIE ? NA_MACU : ''}
   <div class="mocks">
-    ${ARKUSZE.map((a, i) => `<${ZDALNIE ? 'div' : `a href="#/arkusz/${a.id}"`} class="sheet taped mock ${i % 2 ? 'taped--r' : ''}" style="--tape:var(${i % 2 ? '--t-sage' : '--t-blue'})">
+    ${ARKUSZE.map((a, i) => `<a class="sheet taped mock ${i % 2 ? 'taped--r' : ''}" href="#/arkusz/${a.id}" style="--tape:var(${i % 2 ? '--t-sage' : '--t-blue'})">
       <h3 class="h2">${esc(a.tytul)}</h3><p class="muted">${esc(a.rodzaj)} · ${a.minuty} min</p>
-      ${wynik(a.id) ? `<p class="mock__res">${wynik(a.id)}</p>` : ''}</${ZDALNIE ? 'div' : 'a'}>`).join('')}
+      ${wynik(a.id) ? `<p class="mock__res">${wynik(a.id)}</p>` : ''}</a>`).join('')}
   </div>
   <h2 class="h2 section-h">Prawdziwe sesje CKE</h2>
   <div class="sheet notebook sessions">
@@ -521,7 +520,7 @@ function zegarStart(box, odNowa) {
 }
 
 function arkusz(id) {
-  const a = !ZDALNIE && ARKUSZE.find(x => x.id === id);
+  const a = ARKUSZE.find(x => x.id === id);
   if (!a) return arkusze();
   app.innerHTML = `
   ${wstecz('#/arkusze', 'Arkusze')}
@@ -531,9 +530,9 @@ function arkusz(id) {
       <article class="sheet prose taped">${a.tresc}</article>
       <section class="grade sheet sheet--grid" aria-labelledby="ocenaH">
         <h2 class="h2" id="ocenaH">Ocena</h2>
-        <p class="prose">Pracuj w <code>praca/${a.id}</code>. XAMPP musi mieć włączony MySQL, a baza musi być zaimportowana. Ocena otwiera Twoją stronę${a.post ? ' i wysyła formularz' : a.get ? ', także z parametrami w adresie' : ' i klika w nią jak egzaminator'}. Wzorcowe rozwiązanie: <code>arkusze/${a.id}/wzor</code> (zajrzyj dopiero po ocenie).</p>
+        ${ZDALNIE ? NA_MACU('Pracę ocenisz') : `<p class="prose">Pracuj w <code>praca/${a.id}</code>. XAMPP musi mieć włączony MySQL, a baza musi być zaimportowana. Ocena otwiera Twoją stronę${a.post ? ' i wysyła formularz' : a.get ? ', także z parametrami w adresie' : ' i klika w nią jak egzaminator'}. Wzorcowe rozwiązanie: <code>arkusze/${a.id}/wzor</code> (zajrzyj dopiero po ocenie).</p>
         <button class="btn btn--primary" data-act="ocen" data-id="${a.id}">Oceń moją pracę</button>
-        <div class="gradeout" role="status" aria-live="polite"></div>
+        <div class="gradeout" role="status" aria-live="polite"></div>`}
       </section>
     </div>
     ${zegarHtml(a.id, a.minuty)}
@@ -657,10 +656,9 @@ function poradniki(id) {
 function grafikaHtml() {
   return `<section class="sheet sheet--grid" aria-labelledby="grafH">
     <h2 class="h2" id="grafH">Ćwiczenia</h2>
-    ${ZDALNIE ? NA_MACU : ''}
-    <p>Pobierz plik, zrób ćwiczenie w GIMP-ie, zapisz wynik w folderze <code>praca/grafika</code> i kliknij „Sprawdź pliki”.</p>
+    <p>Pobierz plik, zrób ćwiczenie w GIMP-ie${ZDALNIE ? '.' : ' i zapisz wynik w folderze <code>praca/grafika</code>, potem kliknij „Sprawdź pliki”.'}</p>
     <ol class="steps">${GRAFIKA.map((g, i) => `<li data-g="${i}"><span>${esc(g.t)} <a href="${g.zrodlo}" download>Pobierz plik</a><small class="gfx__cel">Cel: ${esc(g.cel)}</small><span class="gfx__wynik" role="status"></span></span></li>`).join('')}</ol>
-    ${ZDALNIE ? '' : '<button class="btn btn--primary" data-act="grafika">Sprawdź pliki</button>'}
+    ${ZDALNIE ? NA_MACU('Wyniki sprawdzisz') : '<button class="btn btn--primary" data-act="grafika">Sprawdź pliki</button>'}
     <p class="gfx__blad task__result is-bad" role="status"></p>
   </section>`;
 }
