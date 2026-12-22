@@ -646,7 +646,7 @@ function sesja(id) {
 // ---- poradniki ----
 function poradniki(id) {
   const p = PORADNIKI.find(x => x.id === id);
-  if (p) return void (app.innerHTML = `<div class="topic">${wstecz('#/poradniki', 'Poradniki')}<h1 class="title" tabindex="-1">${esc(p.tytul)}</h1><article class="sheet prose taped" style="--tape:var(--t-pink)">${p.tresc}</article>${p.id === 'grafika' && !ZDALNIE ? grafikaHtml() : ''}</div>`);
+  if (p) return void (app.innerHTML = `<div class="topic">${wstecz('#/poradniki', 'Poradniki')}<h1 class="title" tabindex="-1">${esc(p.tytul)}</h1><article class="sheet prose taped" style="--tape:var(--t-pink)">${p.tresc}</article>${p.id === 'grafika' ? grafikaHtml() : ''}</div>`);
   const wyglad = ['sheet taped', 'sheet sheet--grid taped taped--r', 'sheet sheet--kraft', 'note note--blue'];
   app.innerHTML = `
   <div class="pagehead"><h1 class="title" tabindex="-1">Poradniki</h1></div>
@@ -657,9 +657,10 @@ function poradniki(id) {
 function grafikaHtml() {
   return `<section class="sheet sheet--grid" aria-labelledby="grafH">
     <h2 class="h2" id="grafH">Ćwiczenia</h2>
+    ${ZDALNIE ? NA_MACU : ''}
     <p>Pobierz plik, zrób ćwiczenie w GIMP-ie, zapisz wynik w folderze <code>praca/grafika</code> i kliknij „Sprawdź pliki”.</p>
     <ol class="steps">${GRAFIKA.map((g, i) => `<li data-g="${i}"><span>${esc(g.t)} <a href="${g.zrodlo}" download>Pobierz plik</a><small class="gfx__cel">Cel: ${esc(g.cel)}</small><span class="gfx__wynik" role="status"></span></span></li>`).join('')}</ol>
-    <button class="btn btn--primary" data-act="grafika">Sprawdź pliki</button>
+    ${ZDALNIE ? '' : '<button class="btn btn--primary" data-act="grafika">Sprawdź pliki</button>'}
     <p class="gfx__blad task__result is-bad" role="status"></p>
   </section>`;
 }
