@@ -50,6 +50,11 @@ switch ($_GET['co'] ?? '') {
         if (trim($dane['kod']) === '') $wyslij(['ok' => false, 'powod' => 'Wpisz kod.']);
         try { $wyslij(ocenPhp($dane)); }
         catch (mysqli_sql_exception $e) { $wyslij(['blad' => $bladBazy($e)], 503); }
+    case 'dlaczego': // podpowiedź AI do błędnego rozwiązania
+        if (!$post || !is_string($dane['kod'] ?? null) || trim($dane['kod']) === '') $wyslij(['blad' => 'Brak danych'], 400);
+        require __DIR__ . '/egzaminator.php';
+        try { $wyslij(['dlaczego' => dlaczego($dane)]); }
+        catch (RuntimeException $e) { $wyslij(['blad' => $e->getMessage()], 502); }
     case 'egzaminator':       // GET: ostatnia ocena sesji albo null, POST: nowa ocena (płatna, więc tylko na Macu)
     case 'egzaminator-pliki': // nazwy plików z praca/s-<sesja>
         $sesja = $_GET['sesja'] ?? '';
