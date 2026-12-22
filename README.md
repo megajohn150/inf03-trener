@@ -30,7 +30,7 @@
 
 Lokalna strona do nauki do egzaminu zawodowego **INF.03** (tworzenie i administrowanie
 stronami, aplikacjami internetowymi i bazami danych). Obejmuje teorię i praktykę. Działa
-offline na Macu z XAMPP, bez kont i chmury. Sama aplikacja nie korzysta z AI.
+offline na Macu z XAMPP, bez kont i chmury. AI jest tylko pod dwoma przyciskami: „Dlaczego źle?” i „Sprawdź z AI”. Reszta działa bez niego.
 
 Zadania nie są sprawdzane po tekście. Twoje zapytanie SQL i Twój skrypt PHP naprawdę się
 wykonują, a wynik jest porównywany z wynikiem wzorcowego rozwiązania.
@@ -140,6 +140,13 @@ Hasło użytkownika ćwiczeń w `sql/instalacja.sql` jest celowo proste: konto d
 - `CREATE USER`, `GRANT` i `REVOKE` są sprawdzane po treści, nie wykonywane: nietypowy, ale poprawny zapis (np. uprawnienia do pojedynczych kolumn) może nie przejść.
 - Prawdziwe sesje to linki do arkusze.pl. Bez internetu nie działają, a plików nie ma w repo.
 - Wygląd strony (kolory, „czy ładnie wygląda”) nie jest oceniany automatycznie.
+
+## „Dlaczego źle?”
+
+Po błędnej odpowiedzi w kursie (SQL, PHP, HTML, CSS, JavaScript) pojawia się przycisk **„Dlaczego źle?”**. AI czyta Twój kod i wynik sprawdzenia i w 2–3 zdaniach mówi, co jest nie tak, bez gotowego rozwiązania. Nie liczy się to jako podgląd. AI może się pomylić.
+
+- Zadanie i Twój kod trafiają do OpenRoutera. Jedno pytanie kosztuje ułamek centa.
+- Klucz na Macu jest ten sam co niżej, w pęku kluczy. Na serwerze z Linuksem leży w pliku `~/.config/inf03/openrouter` (poza folderem strony).
 
 ## Ocena prawdziwych sesji z AI
 

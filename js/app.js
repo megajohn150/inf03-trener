@@ -261,7 +261,8 @@ async function sprawdz(art) {
   podglad.innerHTML = '<p class="label frame-label">Podgląd strony · <span>700</span> px</p><div class="frame" data-w="700" data-h="420"></div>';
   const ramkaBox = podglad.querySelector('.frame');
   try {
-    const o = await sprawdzZadanie(k.id, z, art.querySelector('textarea').value, ramkaBox);
+    const kodUcznia = art.querySelector('textarea').value;
+    const o = await sprawdzZadanie(k.id, z, kodUcznia, ramkaBox);
     const widoczna = ramkaBox.querySelector('iframe:not(.ukryta)');
     if (widoczna) { ramkaBox.dataset.w = parseInt(widoczna.style.width) || 700; podglad.querySelector('.frame-label span').textContent = ramkaBox.dataset.w; dopasujRamki(); }
     else podglad.innerHTML = '';
@@ -272,6 +273,11 @@ async function sprawdz(art) {
     if (!o.ok && o.oczekiwane?.kolumny) extra.innerHTML += `<details class="folder expect"><summary>${icon('chev')}Pokaż oczekiwany ${co}</summary><div class="folder__in">${tabela(o.oczekiwane.kolumny, o.oczekiwane.wiersze)}</div></details>`;
     if (o.wyjscie !== undefined && !o.ok) extra.innerHTML += `${o.dane ? `<p class="test-data">Dane testu: <code>${esc(o.dane)}</code></p>` : ''}<div class="cmp"><figure><figcaption class="label">Twój wynik</figcaption>${kod(o.wyjscie || '(pusto)')}</figure><figure><figcaption class="label">Oczekiwany</figcaption>${kod(o.oczekiwane || '(pusto)')}</figure></div>`;
     if (o.log?.length) extra.innerHTML += `<figure class="console"><figcaption class="label">Konsola (console.log)</figcaption>${kod(o.log.join('\n'))}</figure>`;
+    if (!o.ok && kodUcznia.trim()) {
+      extra.insertAdjacentHTML('afterbegin', '<div class="why"><button class="btn">Dlaczego źle?</button><div role="status" aria-live="polite"></div></div>');
+      extra.querySelector('.why button').onclick = e => dlaczego(e.currentTarget, { typ: k.nazwa, zadanie: z.t, wzor: z.wzor, kod: kodUcznia, wynik: JSON.stringify(o),
+        kontekst: [['sql', 'php'].includes(k.id) ? TABELE : '', k.id !== 'html' && z.html || ''].join('\n') });
+    }
     if (o.ok && !art.querySelector('.task__head .ic')) art.querySelector('.task__head').insertAdjacentHTML('beforeend', `${icon('tick')}<span class="sr">zaliczone</span>`);
     if (P.sql[z.id] !== 1) P.sql[z.id] = o.ok ? 1 : 0; // raz zaliczone zostaje zaliczone
     if (o.ok) P.zal[z.id] = Date.now(); // ostatnie zaliczenie: powtórka zaczyna od najdawniejszych
@@ -282,6 +288,19 @@ async function sprawdz(art) {
     if (!ramkaBox.querySelector('iframe:not(.ukryta)')) podglad.innerHTML = '';
     wynik.classList.add('is-bad');
     wynik.innerHTML = `${icon('cross')}<span>${esc(bladTekst(err))}</span>`;
+  }
+}
+// AI tłumaczy błąd w kodzie, który był sprawdzany. Nie liczy się jako podgląd rozwiązania.
+async function dlaczego(b, dane) {
+  const gdzie = b.nextElementSibling;
+  b.disabled = true;
+  gdzie.innerHTML = '<p class="label">Czytam Twój kod, zwykle kilka sekund…</p>';
+  try {
+    gdzie.innerHTML = `<div class="note pop">${esc((await api('dlaczego', dane)).dlaczego)}</div><p class="label">Wyjaśnienie pisze AI i może się pomylić.</p>`;
+    b.remove();
+  } catch (err) {
+    gdzie.innerHTML = `<p class="task__result is-bad">${icon('cross')}<span>${esc(bladTekst(err))}</span></p>`;
+    b.disabled = false;
   }
 }
 async function uruchomSql(box) {
