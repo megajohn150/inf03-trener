@@ -516,6 +516,9 @@ a.nrow:hover .nrow__name { text-decoration: underline; text-decoration-color: va
 .answer.is-correct .ic { color: var(--pen-green); }
 .answer.is-wrong > span:nth-child(2) { text-decoration: line-through; text-decoration-color: var(--pen-red); text-decoration-thickness: 2px; }
 .answer.is-wrong .ic { color: var(--pen-red); }
+.answers__nie-wiem { margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.answer--nie-wiem { background: #f2eee5; border-color: #dcd4c4; }
+.answer--nie-wiem:hover:not(:disabled) { background: #eae5d9; border-color: var(--ink); }
 .feedback { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: end; margin-top: 26px; }
 .feedback:empty { display: none; }
 .verdict { font-weight: 700; }
