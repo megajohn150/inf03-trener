@@ -108,7 +108,7 @@ function start() {
   const kartki = [
     P.egzTrwa ? `<a class="note note--kraft" href="#/egzamin">Egzamin ABCD w toku. Zegar biegnie dalej, dokończ go.</a>` : '',
     ...nieudane.slice(0, 2).map(x => `<a class="note note--pink" href="#/powtorka">${esc(x.k.nazwa)} · zadanie ${x.n}<br><span class="note__sub">${esc(x.t.tytul)}</span></a>`),
-    zleQ ? `<a class="note note--blue" href="#/abcd/wszystkie">Teoria: pytania z błędem: ${zleQ}. Wrócą w następnej serii.</a>` : '',
+    zleQ ? `<a class="note note--blue" href="#/abcd/wszystkie">Teoria: pytania z błędem: ${zleQ}. Wrócą po przerwie, najwcześniej pojutrze.</a>` : '',
   ].filter(Boolean);
   if (nieudane.length > 2) kartki.push(`<a class="note" href="#/powtorka">i jeszcze ${nieudane.length - 2} w powtórce</a>`);
   const egz = P.egz.at(-1), ark = Object.entries(P.ark).filter(([, a]) => a.max);
@@ -327,18 +327,23 @@ function pomoc(art, rodzaj) {
 // ---- teoria: lista działów (jak kursy w Praktyce), potem seria 10 pytań ----
 function teoria() {
   app.innerHTML = `
-  <div class="pagehead"><h1 class="title" tabindex="-1">Teoria</h1><p class="muted">Serie po 10 pytań: najpierw Twoje błędy, potem nowe. Pytanie jest opanowane po ${UMIE} dobrych odpowiedziach z rzędu.</p></div>
+  <div class="pagehead"><h1 class="title" tabindex="-1">Teoria</h1><p class="muted">Serie po 10 pytań: najpierw Twoje błędy, potem nowe. Odpowiedziane pytania wracają najwcześniej pojutrze; opanowane po ${UMIE} dobrych z rzędu.</p></div>
   <div class="actions series-all"><a class="btn btn--primary" href="#/abcd/wszystkie">Seria ze wszystkich działów</a></div>
   <div class="sheet notebook">
     ${DZ.map(({ d, nazwa, q }, i) => { const u = q.filter(umie).length; return `<a class="nrow" href="#/abcd/${d}"><span class="nrow__num">${i + 1}</span><span class="nrow__name">${esc(nazwa)}<small>${q.length} ${odmiana(q.length, 'pytanie', 'pytania', 'pytań')}</small></span>${pasek(u, q.length)}<span class="nrow__val">${u === q.length ? `${icon('tick')}<span class="sr">${u} z ${q.length}</span>` : `${u} z ${q.length}`}</span></a>`; }).join('')}
   </div>`;
 }
 let SER = null;
+// Pytanie po odpowiedzi wraca najwcześniej pojutrze (kalendarzowo, nie po 48 h).
+const dzien = t => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000; };
+const poPrzerwie = q => { const a = P.abcd[q.id]; return !a || !a.czas || dzien(Date.now()) - dzien(a.czas) >= 2; };
 function abcd(dzial) {
   const pula = miesza(ABCD.filter(q => !dzial || q.d == dzial));
   // Najpierw błędy, potem raz trafione (do utrwalenia), potem nowe, na końcu opanowane, najdawniej widziane jako pierwsze.
   const waga = q => { const a = P.abcd[q.id]; return !a ? 2 : !a.ok ? 0 : !umie(q) ? 1 : 3 + a.czas; };
-  const seria = pula.sort((a, b) => waga(a) - waga(b)).slice(0, 10);
+  const kolejnosc = t => t.sort((a, b) => waga(a) - waga(b));
+  // Przy braku pytań po przerwie seria dopełnia się świeżymi.
+  const seria = [...kolejnosc(pula.filter(poPrzerwie)), ...kolejnosc(pula.filter(q => !poPrzerwie(q)))].slice(0, 10);
   if (!seria.length) { location.hash = '#/abcd'; return; } // nieistniejący dział
   SER = { dzial, seria: seria.map(q => ({ q, o: miesza(q.o) })), i: 0, pkt: 0, gotowe: false };
   pytanie();
@@ -383,7 +388,7 @@ function nastepnePytanie() {
   app.innerHTML = `
   <div class="series">
     <div class="sheet taped endcard">
-      <h1 class="title" tabindex="-1">${SER.pkt === ile ? 'Wzorowo!' : 'Błędy wrócą w następnej serii.'}</h1>
+      <h1 class="title" tabindex="-1">${SER.pkt === ile ? 'Wzorowo!' : 'Błędy wrócą najwcześniej pojutrze.'}</h1>
       <p class="score">${SER.pkt} z ${ile}</p>
       <div class="actions"><button class="btn btn--primary" data-act="dalej">Ucz się dalej</button><button class="btn" data-act="seria">Jeszcze jedna seria</button></div>
     </div>
