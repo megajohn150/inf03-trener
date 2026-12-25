@@ -40,7 +40,7 @@ wykonują, a wynik jest porównywany z wynikiem wzorcowego rozwiązania.
 | Część | Zawartość |
 |---|---|
 | **Praktyka** | 151 zadań w 30 tematach, każdy temat z krótką lekcją: SQL 51 (z użytkownikami i uprawnieniami), PHP 35, HTML 20, CSS 20, JavaScript 25 |
-| **Teoria** | 603 pytania ABCD z 7 działów, losowane serie po 10 (najpierw te, w których się mylisz) |
+| **Teoria** | 603 pytania ABCD z 7 działów, losowane serie po 10 (najpierw te, w których się mylisz); opcja „Nie wiem” zalicza pytanie jako błędne |
 | **Egzamin ABCD** | 40 pytań w 60 minut, jak na prawdziwym egzaminie |
 | **Arkusze** | 6 arkuszy próbnych ocenianych automatycznie (PHP: „Wypożyczalnia rowerów”, „Biblioteka szkolna”, „Kino Kadr”; JS: „Catering Smakosz”, „Schronisko Łapa”, „Planer treningu”) oraz 11 prawdziwych sesji CKE z zegarem 150 minut, oceną z AI i ręcznym wpisem punktów |
 | **Poradniki** | egzamin krok po kroku, GIMP z 5 ćwiczeniami sprawdzanymi automatycznie, phpMyAdmin i zrzuty ekranu, ściąga ze wzorcami HTML, PHP, JS, CSS i kwerend, teoria w pigułce (tabele do części pisemnej) |

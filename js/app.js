@@ -354,7 +354,7 @@ function pytanie() {
     <div class="sheet taped" style="--tape:var(--t-blue)">
       <h1 class="q" tabindex="-1">${esc(q.p)}</h1>
       ${q.kod ? kod(q.kod) : ''}
-      <ol class="answers">${o.map((x, n) => `<li><button class="answer" data-act="odpowiedz" data-n="${n}"><span class="answer__key">${'ABCD'[n]}</span><span>${esc(x)}</span><span class="answer__mark"></span></button></li>`).join('')}</ol>
+      <ol class="answers">${o.map((x, n) => `<li><button class="answer" data-act="odpowiedz" data-n="${n}"><span class="answer__key">${'ABCD'[n]}</span><span>${esc(x)}</span><span class="answer__mark"></span></button></li>`).join('')}<li><button class="answer" data-act="odpowiedz" data-n="4"><span class="answer__key">?</span><span>Nie wiem</span><span class="answer__mark"></span></button></li></ol>
       <div class="feedback" role="status" aria-live="polite"></div>
     </div>
   </div>`;
